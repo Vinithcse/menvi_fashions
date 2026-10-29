@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Products | MENVI</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 30px 5%;
+            background: #f5f5f5;
+            color: #171717;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            letter-spacing: 3px;
+            font-size: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 16px;
+            background: #111;
+            color: white;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .white-btn {
+            background: white;
+            color: #111;
+            border: 1px solid #ddd;
+        }
+
+        .panel {
+            background: white;
+            padding: 22px;
+            border: 1px solid #e5e5e5;
+        }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            min-width: 520px;
+        }
+
+        th, td {
+            padding: 15px 10px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            font-size: 11px;
+            letter-spacing: 1px;
+            color: #777;
+        }
+
+        td { font-size: 14px; }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .actions form { margin: 0; }
+
+        .delete-btn { background: #a32020; }
+
+        .muted { color: #777; }
+
+        @media (max-width: 600px) {
+            body { padding: 20px 4%; }
+            h1 { font-size: 20px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>MENVI.</h1>
+        <p class="muted">PRODUCT MANAGEMENT</p>
+    </div>
+
+    <a class="btn" href="{% url 'add_product' %}">
+        + ADD PRODUCT
+    </a>
+</header>
+
+<section class="panel">
+    <h2>All Products</h2>
+    <p class="muted">Manage your clothing collection.</p>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>PRODUCT</th>
+                    <th>PRICE</th>
+                    <th>STATUS</th>
+                    <th>ACTIONS</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td>{{ product.name }}</td>
+                    <td>₹{{ product.price }}</td>
+                    <td>
+                        {% if product.available %}
+                            Available
+                        {% else %}
+                            Unavailable
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a class="btn white-btn"
+                               href="{% url 'edit_product' product.pk %}">
+                                Edit
+                            </a>
+
+                            <a class="btn delete-btn"
+                               href="{% url 'delete_product' product.pk %}">
+                                Delete
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">
+                        No products yet. Click “ADD PRODUCT” to start.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <p style="margin-top: 25px;">
+        <a href="{% url 'home' %}" class="btn white-btn">
+            VIEW WEBSITE
+        </a>
+    </p>
+</section>
+
+</body>
+</html>
