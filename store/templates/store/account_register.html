@@ -1,0 +1,24 @@
+{% extends 'store/base.html' %}
+{% block title %}Create account | MENVI FASHIONS{% endblock %}
+{% block content %}
+<section class="auth-page-container">
+  <div class="auth-box-editorial">
+    <header class="auth-header">
+      <p class="auth-kicker">JOIN THE COMMUNITY</p>
+      <h1>Create account</h1>
+      <p>Verify your mobile number to create your account. Email is optional.</p>
+    </header>
+    <form method="post" class="account-form">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert-box alert-error">{{ form.non_field_errors|striptags }}</div>{% endif %}
+      {% for field in form %}
+        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span aria-hidden="true"> *</span>{% endif %}</label>
+        {{ field }}
+        {% if field.errors %}<small class="field-error">{{ field.errors|striptags }}</small>{% endif %}
+      {% endfor %}
+      <button class="account-submit" type="submit">SEND VERIFICATION CODE <span>→</span></button>
+    </form>
+    <p class="auth-footer-link">Already have an account? <a href="{% url 'customer_login' %}">Sign in with your phone</a></p>
+  </div>
+</section>
+{% endblock %}

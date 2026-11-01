@@ -1,0 +1,131 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}
+  {% if selected_category %}{{ selected_category.name }} | MENVI FASHIONS{% elif search_query %}Search: "{{ search_query }}" | MENVI FASHIONS{% else %}Shop Men | MENVI FASHIONS{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="catalog-page section-wrap">
+  <!-- Breadcrumb -->
+  <nav class="catalog-breadcrumb">
+    <a href="{% url 'home' %}">Home</a> &gt; 
+    <a href="{% url 'product_list' %}">Shop Men</a>
+    {% if selected_category %} &gt; <span style="color:var(--text-primary); font-weight:700;">{{ selected_category.name }}</span>{% endif %}
+  </nav>
+
+  <!-- Editorial Header -->
+  <div class="catalog-hero-header">
+    <h1>
+      {% if selected_category %}
+        {{ selected_category.name }}
+      {% elif search_query %}
+        Results for "{{ search_query }}"
+      {% else %}
+        All Streetwear Drops
+      {% endif %}
+    </h1>
+    <p>
+      {% if selected_category and selected_category.description %}
+        {{ selected_category.description }}
+      {% else %}
+        Showing {{ products.count }} garments engineered with 240+ GSM pure cotton, architectural drop-shoulder proportions, and custom screenprints.
+      {% endif %}
+    </p>
+  </div>
+
+  <!-- Filter & Sort Bar -->
+  <div class="catalog-filter-bar">
+    <div class="filter-pills-row">
+      <a href="{% url 'product_list' %}" class="filter-pill {% if not selected_category %}active{% endif %}">All Silhouettes</a>
+      {% for cat in categories %}
+        <a href="{% url 'product_list' %}?category={{ cat.slug }}" class="filter-pill {% if selected_category and selected_category.slug == cat.slug %}active{% endif %}">
+          {{ cat.name }}
+        </a>
+      {% endfor %}
+    </div>
+
+    <!-- Sort Dropdown -->
+    <form method="GET" style="margin: 0;">
+      {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category.slug }}">{% endif %}
+      {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+      <label for="catalogSort" class="sr-only">Sort Drops</label>
+      <select name="sort" id="catalogSort" class="sort-select-editorial" onchange="this.form.submit()">
+        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Sort // Newest Drops</option>
+        <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price // Low to High</option>
+        <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price // High to Low</option>
+        <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Popular // Featured Drops</option>
+      </select>
+    </form>
+  </div>
+
+  <!-- Product Grid -->
+  <div class="product-grid">
+    {% for product in products %}
+    <article class="product-card" data-product-id="{{ product.id }}">
+      <a class="product-image" href="{% url 'product_detail' product.pk %}">
+        {% if product.image %}
+          <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+        {% else %}
+          <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=85" alt="{{ product.name }}" loading="lazy">
+        {% endif %}
+        
+        <button class="wishlist-btn" type="button" aria-label="Add {{ product.name }} to wishlist">♡</button>
+        
+        {% if product.badge %}
+          <span class="product-badge">{{ product.badge }}</span>
+        {% elif product.discount_percent > 0 %}
+          <span class="product-badge discount-badge">{{ product.discount_percent }}% OFF</span>
+        {% endif %}
+
+        {% if not product.is_in_stock %}
+          <div class="out-of-stock-overlay">SOLD OUT</div>
+        {% elif product.is_low_stock %}
+          <div style="position:absolute; bottom:8px; left:8px; background:var(--status-amber-bg); color:var(--status-amber); font-size:10px; font-weight:800; padding:2px 6px;">
+            Only {{ product.stock }} left!
+          </div>
+        {% endif %}
+      </a>
+
+      <div class="product-info">
+        <div class="product-cat-name">{{ product.category.name|default:"STUDIO DROP" }}</div>
+        <a class="product-name" href="{% url 'product_detail' product.pk %}">{{ product.name }}</a>
+        
+        <div class="price-row">
+          <strong>₹{{ product.price }}</strong>
+          {% if product.original_price and product.original_price > product.price %}
+            <del>₹{{ product.original_price }}</del>
+            <span class="discount">{{ product.discount_percent }}% OFF</span>
+          {% endif %}
+        </div>
+
+        <!-- Quick Size & Instant Add -->
+        <div class="quick-add-wrap">
+          <div class="size-row" data-product-id="{{ product.id }}">
+            <button type="button" data-size="S" class="size-btn">S</button>
+            <button type="button" data-size="M" class="size-btn chosen">M</button>
+            <button type="button" data-size="L" class="size-btn">L</button>
+            <button type="button" data-size="XL" class="size-btn">XL</button>
+            <button type="button" data-size="XXL" class="size-btn">XXL</button>
+          </div>
+          
+          {% if product.is_in_stock %}
+            <button class="quick-cart-btn" onclick="quickAddToCart({{ product.id }}, this)">
+              + ADD TO BAG
+            </button>
+          {% else %}
+            <button class="quick-cart-btn disabled" disabled>SOLD OUT</button>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+    {% empty %}
+    <div class="empty-state" style="grid-column: 1 / -1; background:var(--bg-bone); padding:60px 20px; text-align:center; border:1px solid var(--border-hairline);">
+      <h3 style="font-family:var(--font-editorial); font-size:24px; text-transform:uppercase;">No garments found</h3>
+      <p style="color:var(--text-secondary); margin:8px 0 20px;">Try adjusting your search query or view all available silhouettes.</p>
+      <a href="{% url 'product_list' %}" class="btn-solid-dark">View All Drops <span>→</span></a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

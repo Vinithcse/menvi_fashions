@@ -1,0 +1,91 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Store Management | MENVI FASHIONS{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'store/css/admin.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="admin-body">
+  <div class="admin-wrapper">
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-brand">
+        <a href="{% url 'manage_dashboard' %}">
+          <span class="brand-title">MENVI.</span>
+          <span class="brand-sub">CONTROL CENTER</span>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">OVERVIEW</div>
+        <a href="{% url 'manage_dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'manage_dashboard' %}active{% endif %}">
+          <span class="nav-icon">📊</span> Dashboard
+        </a>
+
+        <div class="nav-section-label">INVENTORY &amp; CATALOG</div>
+        <a href="{% url 'manage_products' %}" class="nav-item {% if 'product' in request.resolver_match.url_name %}active{% endif %}">
+          <span class="nav-icon">👕</span> Products (Add / Delete)
+        </a>
+        <a href="{% url 'manage_stock' %}" class="nav-item {% if request.resolver_match.url_name == 'manage_stock' %}active{% endif %}">
+          <span class="nav-icon">📦</span> Stock Management
+        </a>
+
+        <div class="nav-section-label">MARKETING &amp; SALES</div>
+        <a href="{% url 'manage_offers' %}" class="nav-item {% if request.resolver_match.url_name == 'manage_offers' %}active{% endif %}">
+          <span class="nav-icon">🏷️</span> Offers &amp; Coupons
+        </a>
+        <a href="{% url 'manage_orders' %}" class="nav-item {% if request.resolver_match.url_name == 'manage_orders' %}active{% endif %}">
+          <span class="nav-icon">🛍️</span> Customer Orders
+        </a>
+
+        <div class="nav-section-label">QUICK LINKS</div>
+        <a href="{% url 'home' %}" target="_blank" class="nav-item">
+          <span class="nav-icon">🌐</span> View Website ↗
+        </a>
+        <a href="{% url 'manage_logout' %}" class="nav-item nav-logout">
+          <span class="nav-icon">🚪</span> Logout ({{ user.username }})
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="admin-main">
+      <!-- Admin Header -->
+      <header class="admin-topbar">
+        <div class="topbar-left">
+          <span class="badge-role">ADMINISTRATOR</span>
+          <span class="topbar-welcome">Logged in as <b>{{ user.username }}</b></span>
+        </div>
+        <div class="topbar-right">
+          <a href="{% url 'add_product' %}" class="btn-topbar-add">+ New Product</a>
+          <a href="{% url 'home' %}" target="_blank" class="btn-topbar-site">Visit Store ↗</a>
+        </div>
+      </header>
+
+      <!-- Alert Messages -->
+      {% if messages %}
+        <div class="admin-alerts-wrap">
+          {% for message in messages %}
+            <div class="admin-alert admin-alert-{{ message.tags }}">
+              <span>{{ message }}</span>
+              <button type="button" onclick="this.parentElement.remove()">✕</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <!-- Page Content -->
+      <main class="admin-content-inner">
+        {% block admin_content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,263 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="Premium men's streetwear by MENVI FASHIONS. Discover heavyweight oversized and regular fit tees, new arrivals, and considered everyday essentials.">
+  <title>{% block title %}MENVI FASHIONS | Premium Men's Streetwear{% endblock %}</title>
+  
+  <!-- Modern Editorial & Grotesque Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Oswald:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,400;1,600&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="{% static 'store/css/store.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <!-- Brand and shipping announcement -->
+  <div class="announcement-bar">
+    <div class="announcement-left">
+      <span>FREE SHIPPING ON ORDERS ABOVE ₹999</span>
+      <i></i>
+      <span>PREMIUM MEN'S STREETWEAR · PROUDLY MADE IN INDIA</span>
+    </div>
+    {% if user.is_authenticated %}
+    <div class="announcement-right">
+      {% if user.is_staff %}
+        <a href="{% url 'manage_dashboard' %}" class="staff-studio-link">
+          <span>⚙</span> Staff Control Center
+        </a>
+      {% endif %}
+      <a href="{% url 'account' %}" class="user-greeting">
+        My Account ({{ user.first_name|default:user.username }})
+      </a>
+      <a href="{% url 'customer_logout' %}">Sign Out</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Main Site Header -->
+  <header class="site-header">
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-controls="mobileDrawer" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+
+    <!-- Brand Emblem -->
+    <a class="brand" href="{% url 'home' %}" aria-label="MENVI FASHIONS Home">
+      <span class="brand-name">MENVI<span class="brand-crown">.</span></span>
+      <span class="brand-sub">FASHIONS · MENSWEAR</span>
+    </a>
+
+    <!-- Desktop Navigation -->
+    <nav class="main-nav" id="mainNav" aria-label="Main Navigation">
+      <a href="{% url 'home' %}">Home</a>
+      <a href="{% url 'product_list' %}">Shop Men</a>
+      <a href="{% url 'product_list' %}?category=oversized">Oversized T-Shirts</a>
+      <a href="{% url 'product_list' %}?category=t-shirts">Regular Fit T-Shirts</a>
+      <a href="{% url 'product_list' %}?sort=newest">New Arrivals</a>
+      <a href="{% url 'home' %}#contact">Contact Us</a>
+    </nav>
+
+    <!-- Header Actions (Search, Customer Account, Bag) -->
+    <div class="header-actions">
+      <!-- Search Trigger -->
+      <button class="header-action-btn" id="searchTriggerBtn" type="button" aria-label="Open search drawer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <span class="desktop-only-text">Search</span>
+      </button>
+
+      <!-- Customer Account / Order History -->
+      {% if user.is_authenticated %}
+        <a class="header-action-btn" href="{% url 'account' %}" aria-label="View your customer account and orders">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"></circle><path d="M4 20a8 8 0 0 1 16 0"></path></svg>
+          <span class="desktop-only-text">Orders</span>
+        </a>
+      {% else %}
+        <a class="header-action-btn" href="{% url 'customer_login' %}" aria-label="Sign in to your customer account">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"></circle><path d="M4 20a8 8 0 0 1 16 0"></path></svg>
+          <span class="desktop-only-text">Sign In</span>
+        </a>
+      {% endif %}
+
+      <!-- Shopping Bag -->
+      <a class="header-action-btn cart-link" href="{% url 'cart_detail' %}" aria-label="View shopping bag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+        <span class="desktop-only-text">Bag</span>
+        <span class="cart-count" id="headerCartCount">{{ cart_item_count|default:"0" }}</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Editorial Instant Search Drawer -->
+  <div class="search-drawer" id="searchDrawer" role="dialog" aria-modal="true" aria-label="Search clothing catalog">
+    <div class="search-drawer-inner">
+      <div class="search-header-row">
+        <span class="search-eyebrow">Search Catalog // Archive 04</span>
+        <button class="search-close-btn" id="searchCloseBtn" type="button" aria-label="Close search drawer">✕</button>
+      </div>
+      <form class="search-form-editorial" action="{% url 'product_list' %}" method="GET">
+        <input type="search" name="q" id="searchDrawerInput" placeholder="Search men's streetwear…" autocomplete="off">
+        <button type="submit">Search</button>
+      </form>
+      <div class="search-suggestions-row">
+        <span>Explore:</span>
+        <a href="{% url 'product_list' %}?category=oversized" class="search-tag-chip">Oversized Tees</a>
+        <a href="{% url 'product_list' %}?category=t-shirts" class="search-tag-chip">Regular Fit Tees</a>
+        <a href="{% url 'product_list' %}?sort=newest" class="search-tag-chip">New Arrivals</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer Backdrop & Drawer -->
+  <div class="mobile-drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation" aria-hidden="true" inert>
+    <div class="mobile-drawer-header">
+      <div class="brand">
+        <span class="brand-name" style="font-size:24px;">MENVI.</span>
+        <span class="brand-sub">FASHIONS</span>
+      </div>
+      <button class="search-close-btn" id="drawerCloseBtn" type="button" aria-label="Close menu">✕</button>
+    </div>
+
+    <nav class="mobile-drawer-nav">
+      <a href="{% url 'home' %}">Home</a>
+      <a href="{% url 'product_list' %}">Shop Men</a>
+      <a href="{% url 'product_list' %}?category=oversized">Oversized T-Shirts</a>
+      <a href="{% url 'product_list' %}?category=t-shirts">Regular Fit T-Shirts</a>
+      <a href="{% url 'product_list' %}?sort=newest">New Arrivals</a>
+      <a href="{% url 'home' %}#contact">Contact Us</a>
+    </nav>
+
+    <!-- Mobile Account Section -->
+    <div class="mobile-drawer-account">
+      <div class="mobile-account-card">
+        {% if user.is_authenticated %}
+          <small>COLLECTIVE MEMBER</small>
+          <strong>{{ user.first_name|default:user.username }}</strong>
+          <div>
+            <a href="{% url 'account' %}">Order History</a>
+            <a href="{% url 'customer_logout' %}">Sign Out</a>
+          </div>
+          {% if user.is_staff %}
+            <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #ddd;">
+              <a href="{% url 'manage_dashboard' %}" style="color:var(--accent-ochre);">⚙ Staff Control Center</a>
+            </div>
+          {% endif %}
+        {% else %}
+          <small>CUSTOMER ACCESS</small>
+          <strong>Create your MENVI account</strong>
+          <p style="font-size:12px; color:var(--text-secondary); margin:4px 0 12px;">Track past orders, save delivery details, and get early drop access.</p>
+          <div>
+            <a href="{% url 'customer_login' %}" style="background:var(--accent-black); color:#fff; padding:6px 14px; text-decoration:none; border-radius:2px;">Sign In</a>
+            <a href="{% url 'customer_register' %}" style="padding:6px 10px;">Create Account</a>
+          </div>
+        {% endif %}
+      </div>
+      <div style="font-size:11px; color:var(--text-tertiary); text-transform:uppercase; letter-spacing:0.1em;">
+        Complimentary Express Shipping over ₹999
+      </div>
+    </div>
+  </aside>
+
+  <!-- Flash Messages -->
+  {% if messages %}
+    <div class="message-container">
+      {% for message in messages %}
+        <div class="alert-box alert-{{ message.tags }}">
+          <span>{{ message }}</span>
+          <button type="button" class="close-alert" onclick="this.parentElement.remove();">✕</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Page Content -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Editorial Site Footer -->
+  <footer class="site-footer">
+    <div class="section-wrap">
+      <!-- Newsletter Banner -->
+      <div class="footer-newsletter-row">
+        <div>
+          <h3>Join The MENVI Syndicate</h3>
+          <p>Receive private drop notifications, archival discounts, and invitations to future studio sessions.</p>
+        </div>
+        <form class="newsletter-input-group" id="newsletterForm">
+          <input type="email" id="newsletterEmail" placeholder="Enter your email address" required>
+          <button type="submit">Join</button>
+        </form>
+      </div>
+
+      <!-- Footer Columns -->
+      <div class="footer-nav-grid">
+        <div class="footer-col">
+          <div class="brand" style="margin-bottom:14px;">
+            <span class="brand-name" style="color:#fff; font-size:26px;">MENVI<span class="brand-crown">.</span></span>
+            <span class="brand-sub" style="color:#aaa;">FASHIONS · MENSWEAR</span>
+          </div>
+          <p>Considered men's streetwear. Elevated essentials, confident silhouettes, and quality made for everyday wear.</p>
+        </div>
+
+        <div class="footer-col">
+          <h5>Shop Men</h5>
+          <ul>
+            <li><a href="{% url 'product_list' %}">Shop All</a></li>
+            <li><a href="{% url 'product_list' %}?category=oversized">Oversized T-Shirts</a></li>
+            <li><a href="{% url 'product_list' %}?category=t-shirts">Regular Fit T-Shirts</a></li>
+            <li><a href="{% url 'product_list' %}?sort=newest">New Arrivals</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col" id="contact">
+          <h5>Customer Care</h5>
+          <ul>
+            <li><a href="{% url 'account' %}">Customer Orders &amp; Tracking</a></li>
+            <li><a href="{% url 'cart_detail' %}">View Shopping Bag</a></li>
+            <li><a href="{% url 'checkout' %}">Instant Checkout</a></li>
+            <li><a href="{% url 'customer_login' %}">Customer Sign In</a></li>
+            <li><a href="{% url 'customer_register' %}">Create Account</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>Contact &amp; Studio</h5>
+          <ul>
+            {% if user.is_authenticated and user.is_staff %}
+              <li><a href="{% url 'manage_dashboard' %}" style="color:var(--accent-ochre);">⚙ Admin Dashboard</a></li>
+              <li><a href="{% url 'manage_stock' %}">Stock &amp; Inventory</a></li>
+              <li><a href="{% url 'manage_orders' %}">Fulfillment Orders</a></li>
+              <li><a href="{% url 'manage_logout' %}">Staff Logout</a></li>
+            {% else %}
+              <li><a href="{% url 'manage_login' %}">Store Staff Login ↗</a></li>
+            {% endif %}
+            <li><a href="https://instagram.com" target="_blank" rel="noopener noreferrer">Instagram ↗</a></li>
+            <li><a href="{% url 'product_list' %}">Fabric &amp; fit details</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom Bar -->
+      <div class="footer-bottom-row">
+        <p>© {% now "Y" %} MENVI FASHIONS. All rights reserved.</p>
+        <div>
+          <span>Crafted in India · Nationwide Express Dispatch</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification Container -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Shared JavaScript -->
+  <script src="{% static 'store/js/store.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

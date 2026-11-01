@@ -1,0 +1,54 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Customer Sign In | MENVI FASHIONS{% endblock %}
+
+{% block content %}
+<div class="auth-page-container">
+  <div class="auth-box-editorial">
+    <div class="auth-header">
+      <p class="auth-kicker">COLLECTIVE PORTAL</p>
+      <h1>Customer Sign In</h1>
+      <p>Access your saved delivery address, drop notifications, and order history.</p>
+    </div>
+
+    <form method="POST" action="{% url 'customer_login' %}" class="account-form">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+
+      {% if form.non_field_errors %}
+        <div class="alert-box alert-error" style="margin-bottom: 16px;">
+          {{ form.non_field_errors|striptags }}
+        </div>
+      {% endif %}
+
+      <div>
+        <label for="id_username">USERNAME</label>
+        {{ form.username }}
+        {% if form.username.errors %}
+          <small style="color:var(--status-red); font-size:11px; display:block; margin-top:-10px; margin-bottom:12px;">{{ form.username.errors|striptags }}</small>
+        {% endif %}
+      </div>
+
+      <div>
+        <label for="id_password">PASSWORD</label>
+        {{ form.password }}
+        {% if form.password.errors %}
+          <small style="color:var(--status-red); font-size:11px; display:block; margin-top:-10px; margin-bottom:12px;">{{ form.password.errors|striptags }}</small>
+        {% endif %}
+      </div>
+
+      <button type="submit" class="account-submit">
+        SIGN IN TO ACCOUNT <span>→</span>
+      </button>
+    </form>
+
+    <div class="auth-footer-link">
+      <p>New customer? <a href="{% url 'customer_register' %}">Create an account</a></p>
+      <p style="margin-top:12px; font-size:11px; color:var(--text-tertiary);">
+        Store staff &amp; administrators: <a href="{% url 'manage_login' %}" style="color:var(--accent-ochre);">Staff Control Center ↗</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Order #{{ order.order_id }} | MENVI FASHIONS{% endblock %}
+
+{% block content %}
+<div class="success-page section-wrap">
+  <nav class="catalog-breadcrumb" style="margin-bottom: 20px;">
+    <a href="{% url 'home' %}">Home</a> &gt; 
+    <a href="{% url 'account' %}">My Orders</a> &gt; 
+    <span style="color:var(--text-primary); font-weight:700;">#{{ order.order_id }}</span>
+  </nav>
+
+  <div class="success-card printable-invoice">
+    <div class="editorial-heading-row" style="padding-top:0; border-bottom: 1px solid var(--border-hairline);">
+      <div>
+        <span class="detail-collection-kicker">TAX INVOICE &amp; FULFILLMENT</span>
+        <h1 style="font-family:var(--font-editorial); font-size:36px; text-transform:uppercase; margin:0;">Order #{{ order.order_id }}</h1>
+      </div>
+      <div>
+        <span class="stock-status-pill {% if order.order_status == 'delivered' %}stock-in{% elif order.order_status == 'cancelled' %}stock-out{% else %}stock-low{% endif %}">
+          STATUS: {{ order.get_order_status_display|upper }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Metadata Grid -->
+    <div class="order-meta-grid" style="margin-top: 24px;">
+      <div class="meta-item">
+        <small>DATE PLACED</small>
+        <b>{{ order.created_at|date:"d M Y, h:i A" }}</b>
+      </div>
+      <div class="meta-item">
+        <small>PAYMENT METHOD</small>
+        <b>{{ order.get_payment_method_display }}</b>
+      </div>
+      <div class="meta-item">
+        <small>PAYMENT STATUS</small>
+        <span class="stock-status-pill {% if order.payment_status == 'paid' %}stock-in{% else %}stock-low{% endif %}">
+          {{ order.get_payment_status_display|upper }}
+        </span>
+      </div>
+      <div class="meta-item">
+        <small>ESTIMATED DELIVERY</small>
+        <b>3–5 Business Days</b>
+      </div>
+    </div>
+
+    <div class="order-details-layout">
+      <!-- Shipping Address -->
+      <div class="order-info-col">
+        <h3 style="font-family:var(--font-editorial); font-size:18px; text-transform:uppercase; letter-spacing:0.04em;">Shipping Destination</h3>
+        <p style="background:var(--bg-stone); padding:16px; border:1px solid var(--border-hairline); border-radius:2px;">
+          <b>{{ order.full_name }}</b><br>
+          {{ order.address }}<br>
+          {{ order.city }}, {{ order.state }} - <b>{{ order.pincode }}</b><br>
+          Phone: {{ order.phone }}<br>
+          Email: {{ order.email }}
+        </p>
+      </div>
+
+      <!-- Itemized Table -->
+      <div class="order-items-col">
+        <h3 style="font-family:var(--font-editorial); font-size:18px; text-transform:uppercase; letter-spacing:0.04em;">Items in this Shipment</h3>
+        <table class="receipt-table">
+          <thead>
+            <tr>
+              <th>ITEM</th>
+              <th>SIZE</th>
+              <th>QTY</th>
+              <th>PRICE</th>
+              <th>TOTAL</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in order.items.all %}
+            <tr>
+              <td><b>{{ item.product_name }}</b></td>
+              <td><span class="size-badge">{{ item.size }}</span></td>
+              <td>{{ item.quantity }}</td>
+              <td>₹{{ item.price }}</td>
+              <td><b>₹{{ item.line_total }}</b></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        <!-- Totals Breakdown -->
+        <div class="receipt-totals">
+          <div class="receipt-row">
+            <span>Subtotal:</span>
+            <span>₹{{ order.subtotal }}</span>
+          </div>
+          {% if order.discount_amount > 0 %}
+          <div class="receipt-row" style="color:var(--status-green);">
+            <span>Coupon Discount ({{ order.coupon_code }}):</span>
+            <span>−₹{{ order.discount_amount }}</span>
+          </div>
+          {% endif %}
+          <div class="receipt-row">
+            <span>Shipping:</span>
+            <span>{% if order.shipping_fee == 0 %}FREE EXPRESS{% else %}₹{{ order.shipping_fee }}{% endif %}</span>
+          </div>
+          <hr class="summary-divider">
+          <div class="receipt-row grand-total">
+            <span>Total Payable:</span>
+            <span style="font-size:20px; font-weight:800;">₹{{ order.total_amount }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="success-actions no-print">
+      <button type="button" class="btn-outline-dark" onclick="window.print()">
+        🖨️ PRINT INVOICE
+      </button>
+      <a href="{% url 'account' %}" class="btn-solid-dark">
+        ← BACK TO MY ORDERS
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

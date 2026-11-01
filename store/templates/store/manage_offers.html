@@ -1,0 +1,163 @@
+{% extends 'store/manage_base.html' %}
+{% load static %}
+
+{% block title %}Offers & Discount Coupons | MENVI Fashions{% endblock %}
+
+{% block admin_content %}
+<div class="offers-management-page">
+  <div class="page-header">
+    <div>
+      <h1>Discounts &amp; Promotional Offers</h1>
+      <p class="muted">Create promo codes, manage percentage discounts, and run seasonal marketing drops.</p>
+    </div>
+  </div>
+
+  <div class="offers-grid-layout">
+    <!-- Left Column: Add New Offer Form -->
+    <div class="admin-card create-offer-card">
+      <h2>+ Create New Offer / Coupon</h2>
+      <p class="muted">Set up a new discount code for your customers.</p>
+
+      <form method="POST" action="{% url 'manage_offers' %}" class="offer-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create">
+
+        <div class="admin-form-group">
+          <label for="{{ form.code.id_for_label }}">Coupon Code *</label>
+          {{ form.code }}
+          {{ form.code.errors }}
+          <small class="muted">e.g. STREET20, FESTIVE100, DROP15</small>
+        </div>
+
+        <div class="admin-form-group">
+          <label for="{{ form.title.id_for_label }}">Campaign Title *</label>
+          {{ form.title }}
+          {{ form.title.errors }}
+        </div>
+
+        <div class="form-grid-2">
+          <div class="admin-form-group">
+            <label for="{{ form.discount_type.id_for_label }}">Discount Type *</label>
+            {{ form.discount_type }}
+            {{ form.discount_type.errors }}
+          </div>
+
+          <div class="admin-form-group">
+            <label for="{{ form.discount_value.id_for_label }}">Value *</label>
+            {{ form.discount_value }}
+            {{ form.discount_value.errors }}
+            <small class="muted">e.g. 20 (for 20%) or 100 (for ₹100)</small>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="admin-form-group">
+            <label for="{{ form.min_order_amount.id_for_label }}">Min Order Amount (₹)</label>
+            {{ form.min_order_amount }}
+            {{ form.min_order_amount.errors }}
+          </div>
+
+          <div class="admin-form-group">
+            <label for="{{ form.max_discount.id_for_label }}">Max Discount Cap (₹)</label>
+            {{ form.max_discount }}
+            {{ form.max_discount.errors }}
+          </div>
+        </div>
+
+        <div class="admin-form-group">
+          <label for="{{ form.valid_until.id_for_label }}">Valid Until (Optional)</label>
+          {{ form.valid_until }}
+          {{ form.valid_until.errors }}
+        </div>
+
+        <div class="admin-form-group">
+          <label class="admin-checkbox-label">
+            {{ form.active }}
+            <span>Active immediately</span>
+          </label>
+        </div>
+
+        <button type="submit" class="admin-btn admin-btn-primary btn-full" style="margin-top: 15px;">
+          🏷️ CREATE COUPON CODE
+        </button>
+      </form>
+    </div>
+
+    <!-- Right Column: Existing Offers Table -->
+    <div class="admin-card existing-offers-card">
+      <h2>Active &amp; Past Offers ({{ offers.count }})</h2>
+      <p class="muted">Enable, disable, or delete existing promotional campaigns.</p>
+
+      <div class="table-responsive" style="margin-top: 15px;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>CODE</th>
+              <th>OFFER DETAILS</th>
+              <th>MIN ORDER</th>
+              <th>STATUS</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for offer in offers %}
+            <tr>
+              <td>
+                <span class="code-badge">{{ offer.code }}</span>
+              </td>
+              <td>
+                <b>{{ offer.title }}</b><br>
+                <small class="muted">
+                  {% if offer.discount_type == 'percent' %}
+                    {{ offer.discount_value }}% OFF {% if offer.max_discount %}(Max ₹{{ offer.max_discount }}){% endif %}
+                  {% else %}
+                    Flat ₹{{ offer.discount_value }} OFF
+                  {% endif %}
+                </small>
+              </td>
+              <td>₹{{ offer.min_order_amount }}</td>
+              <td>
+                {% if offer.active %}
+                  <span class="status-pill pill-green">Active</span>
+                {% else %}
+                  <span class="status-pill pill-amber">Inactive</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="actions-group">
+                  <!-- Toggle Active Form -->
+                  <form method="POST" action="{% url 'manage_offers' %}" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="toggle">
+                    <input type="hidden" name="offer_id" value="{{ offer.id }}">
+                    <button type="submit" class="btn-action edit" title="Toggle active status">
+                      {% if offer.active %}Disable{% else %}Enable{% endif %}
+                    </button>
+                  </form>
+
+                  <!-- Delete Form -->
+                  <form method="POST" action="{% url 'manage_offers' %}" style="display:inline;" onsubmit="return confirm('Delete offer code {{ offer.code }}?');">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="offer_id" value="{{ offer.id }}">
+                    <button type="submit" class="btn-action delete" title="Delete offer">
+                      Delete
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5" class="text-center py-4">
+                <p class="muted">No offers configured yet. Use the form on the left to create one.</p>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

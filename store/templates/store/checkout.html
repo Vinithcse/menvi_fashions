@@ -1,0 +1,203 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Checkout // Secure Studio Order | MENVI FASHIONS{% endblock %}
+
+{% block content %}
+<div class="checkout-page section-wrap">
+  <div class="catalog-hero-header" style="margin-bottom: 24px;">
+    <span class="detail-collection-kicker">STEP 02 // CONFIRMATION</span>
+    <h1>Secure Studio Checkout</h1>
+    <p>Provide your shipping destination and select your preferred payment mode.</p>
+  </div>
+
+  <form method="POST" action="{% url 'checkout' %}" id="checkoutForm" class="checkout-layout">
+    {% csrf_token %}
+
+    <!-- Left Column: Shipping & Payment Method -->
+    <div>
+      <!-- Step 1: Shipping Address -->
+      <div class="summary-card" style="margin-bottom: 24px;">
+        <div style="display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--border-hairline); padding-bottom:14px; margin-bottom:20px;">
+          <span style="width:24px; height:24px; background:var(--accent-black); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; border-radius:50%;">1</span>
+          <h2 style="font-family:var(--font-editorial); font-size:20px; text-transform:uppercase; margin:0; letter-spacing:0.04em;">Shipping Destination</h2>
+        </div>
+
+        {% if user.is_authenticated %}
+          <div style="background:var(--bg-stone); padding:10px 14px; border:1px solid var(--border-hairline); border-radius:2px; font-size:12px; margin-bottom:16px;">
+            <span>✓ Signed in as <b>{{ user.first_name|default:user.username }}</b>. This order will be linked to your account.</span>
+          </div>
+        {% endif %}
+
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="id_full_name">FULL NAME *</label>
+            {{ form.full_name }}
+            {{ form.full_name.errors }}
+          </div>
+
+          <div class="form-group">
+            <label for="id_email">EMAIL ADDRESS <span class="checkout-optional">OPTIONAL · ORDER UPDATES</span></label>
+            {{ form.email }}
+            {{ form.email.errors }}
+          </div>
+
+          <div class="form-group">
+            <label for="id_phone">CONTACT PHONE NUMBER *</label>
+            {{ form.phone }}
+            {{ form.phone.errors }}
+          </div>
+
+          <div class="form-group full-width">
+            <label for="id_address">HOUSE / FLAT, BUILDING, STREET &amp; AREA *</label>
+            {{ form.address }}
+            {{ form.address.errors }}
+          </div>
+
+          <div class="form-group">
+            <label for="id_city">CITY *</label>
+            {{ form.city }}
+            {{ form.city.errors }}
+          </div>
+
+          <div class="form-group">
+            <label for="id_state">STATE *</label>
+            {{ form.state }}
+            {{ form.state.errors }}
+          </div>
+
+          <div class="form-group">
+            <label for="id_pincode">POSTAL PIN CODE *</label>
+            {{ form.pincode }}
+            {{ form.pincode.errors }}
+          </div>
+        </div>
+        <div class="form-grid checkout-address-more">
+          <div class="form-group full-width"><label for="id_landmark">LANDMARK <span class="checkout-optional">OPTIONAL</span></label>{{ form.landmark }}{{ form.landmark.errors }}</div>
+          <div class="form-group full-width"><label>DELIVERY ADDRESS TYPE</label><div class="address-type-radio">{{ form.address_type }}</div>{{ form.address_type.errors }}</div>
+        </div>
+      </div>
+
+      <!-- Step 2: Payment Method -->
+      <div class="summary-card">
+        <div style="display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--border-hairline); padding-bottom:14px; margin-bottom:20px;">
+          <span style="width:24px; height:24px; background:var(--accent-black); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; border-radius:50%;">2</span>
+          <h2 style="font-family:var(--font-editorial); font-size:20px; text-transform:uppercase; margin:0; letter-spacing:0.04em;">Payment Mode</h2>
+        </div>
+
+        <div class="payment-options-grid">
+          <!-- Option 1: Online Payment -->
+          <label class="payment-option selected" id="optOnline">
+            <input type="radio" name="payment_method" value="online" checked onchange="updatePaymentMethod(this)">
+            <div class="option-content">
+              <div class="option-header">
+              <strong>⚡ Pay securely with Razorpay</strong>
+                <span style="background:var(--status-green-bg); color:var(--status-green); font-size:10px; font-weight:800; padding:2px 6px; border-radius:2px;">Instant Confirmation</span>
+              </div>
+              <p class="muted" style="margin:4px 0 10px;">Choose UPI, cards, net banking, or supported wallets in Razorpay’s secure checkout.</p>
+              <div class="payment-logos">
+                <span class="logo-pill">UPI</span>
+              <span class="logo-pill">UPI apps</span>
+                <span class="logo-pill">Cards</span>
+                <span class="logo-pill">Net Banking</span>
+              </div>
+            </div>
+          </label>
+
+          <!-- Option 2: Cash on Delivery -->
+          <label class="payment-option" id="optCod">
+            <input type="radio" name="payment_method" value="cod" onchange="updatePaymentMethod(this)">
+            <div class="option-content">
+              <div class="option-header">
+                <strong>📦 Cash on Delivery (COD)</strong>
+              </div>
+            <p class="muted" style="margin:4px 0 0;">Pay the delivery partner when your order arrives.</p>
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Order Review & Placement -->
+    <div>
+      <div class="summary-card">
+        <h3>Order Items ({{ cart|length }})</h3>
+
+        <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:18px;">
+          {% for item in cart %}
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:44px; height:52px; background:var(--bg-stone); border:1px solid var(--border-hairline); border-radius:2px; overflow:hidden; position:relative; flex-shrink:0;">
+              {% if item.product.image %}
+                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" style="width:100%; height:100%; object-fit:cover;">
+              {% else %}
+                <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=100&q=80" alt="{{ item.product.name }}" style="width:100%; height:100%; object-fit:cover;">
+              {% endif %}
+              <span style="position:absolute; top:2px; right:2px; background:var(--accent-black); color:#fff; font-size:9px; font-weight:800; width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center;">{{ item.quantity }}</span>
+            </div>
+            <div style="flex:1; min-width:0;">
+              <b style="display:block; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ item.product.name }}</b>
+              <small style="color:var(--text-tertiary); font-size:11px;">{{ item.color }} · Size {{ item.size }}</small>
+            </div>
+            <div style="font-weight:700; font-size:13px;">₹{{ item.total_price }}</div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div style="border-top:1px solid var(--border-hairline); padding-top:14px;">
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span>₹{{ subtotal }}</span>
+          </div>
+
+          {% if discount > 0 %}
+          <div class="summary-row" style="color:var(--status-green); font-weight:700;">
+            <span>Coupon Savings</span>
+            <span>−₹{{ discount }}</span>
+          </div>
+          {% endif %}
+
+          <div class="summary-row">
+            <span>Express Delivery</span>
+            <span>
+              {% if shipping == 0 %}
+                <span style="color:var(--status-green); font-weight:800;">FREE</span>
+              {% else %}
+                ₹{{ shipping }}
+              {% endif %}
+            </span>
+          </div>
+
+          <div class="grand-total-row summary-row">
+            <span>Payable Total:</span>
+            <span style="font-size:22px;">₹{{ total }}</span>
+          </div>
+
+          <button type="submit" class="btn-solid-dark btn-full" id="submitOrderBtn" style="margin-top:20px; padding:16px; font-size:14px;">
+            CONTINUE TO PAYMENT (₹{{ total }}) <span>→</span>
+          </button>
+
+          <p style="text-align:center; font-size:11px; color:var(--text-tertiary); margin-top:16px;">
+            By placing order, you agree to the MENVI terms of sale, privacy policy, and 7-day exchange rules.
+          </p>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function updatePaymentMethod(radio) {
+    document.querySelectorAll('.payment-option').forEach(el => el.classList.remove('selected'));
+    radio.closest('.payment-option').classList.add('selected');
+
+    const btn = document.getElementById('submitOrderBtn');
+    if (radio.value === 'cod') {
+      btn.innerHTML = 'CONFIRM CASH ON DELIVERY ORDER (₹{{ total }}) <span>→</span>';
+    } else {
+      btn.innerHTML = 'CONTINUE TO PAYMENT (₹{{ total }}) <span>→</span>';
+    }
+  }
+</script>
+{% endblock %}

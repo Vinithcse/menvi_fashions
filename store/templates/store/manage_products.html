@@ -1,172 +1,121 @@
+{% extends 'store/manage_base.html' %}
+{% load static %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Products | MENVI</title>
+{% block title %}Manage Products | MENVI Fashions{% endblock %}
 
-    <style>
-        * { box-sizing: border-box; }
-
-        body {
-            margin: 0;
-            padding: 30px 5%;
-            background: #f5f5f5;
-            color: #171717;
-            font-family: Arial, sans-serif;
-        }
-
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-            margin-bottom: 30px;
-        }
-
-        h1 {
-            letter-spacing: 3px;
-            font-size: 25px;
-        }
-
-        .btn {
-            display: inline-block;
-            padding: 12px 16px;
-            background: #111;
-            color: white;
-            text-decoration: none;
-            border: none;
-            cursor: pointer;
-            font-size: 13px;
-        }
-
-        .white-btn {
-            background: white;
-            color: #111;
-            border: 1px solid #ddd;
-        }
-
-        .panel {
-            background: white;
-            padding: 22px;
-            border: 1px solid #e5e5e5;
-        }
-
-        .table-wrap { overflow-x: auto; }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 15px;
-            min-width: 520px;
-        }
-
-        th, td {
-            padding: 15px 10px;
-            text-align: left;
-            border-bottom: 1px solid #eee;
-        }
-
-        th {
-            font-size: 11px;
-            letter-spacing: 1px;
-            color: #777;
-        }
-
-        td { font-size: 14px; }
-
-        .actions {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .actions form { margin: 0; }
-
-        .delete-btn { background: #a32020; }
-
-        .muted { color: #777; }
-
-        @media (max-width: 600px) {
-            body { padding: 20px 4%; }
-            h1 { font-size: 20px; }
-        }
-    </style>
-</head>
-
-<body>
-
-<header>
+{% block admin_content %}
+<div class="products-management-page">
+  <div class="page-header">
     <div>
-        <h1>MENVI.</h1>
-        <p class="muted">PRODUCT MANAGEMENT</p>
+      <h1>Product Catalog Management</h1>
+      <p class="muted">Add new clothing designs, edit pricing, manage availability, or remove items.</p>
     </div>
-
-    <a class="btn" href="{% url 'add_product' %}">
-        + ADD PRODUCT
-    </a>
-</header>
-
-<section class="panel">
-    <h2>All Products</h2>
-    <p class="muted">Manage your clothing collection.</p>
-
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>PRODUCT</th>
-                    <th>PRICE</th>
-                    <th>STATUS</th>
-                    <th>ACTIONS</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for product in products %}
-                <tr>
-                    <td>{{ product.name }}</td>
-                    <td>₹{{ product.price }}</td>
-                    <td>
-                        {% if product.available %}
-                            Available
-                        {% else %}
-                            Unavailable
-                        {% endif %}
-                    </td>
-                    <td>
-                        <div class="actions">
-                            <a class="btn white-btn"
-                               href="{% url 'edit_product' product.pk %}">
-                                Edit
-                            </a>
-
-                            <a class="btn delete-btn"
-                               href="{% url 'delete_product' product.pk %}">
-                                Delete
-                            </a>
-                        </div>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="4">
-                        No products yet. Click “ADD PRODUCT” to start.
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <div>
+      <a href="{% url 'add_product' %}" class="admin-btn admin-btn-primary">+ ADD NEW PRODUCT</a>
     </div>
+  </div>
 
-    <p style="margin-top: 25px;">
-        <a href="{% url 'home' %}" class="btn white-btn">
-            VIEW WEBSITE
-        </a>
-    </p>
-</section>
+  <!-- Filter & Search Controls -->
+  <div class="admin-card filter-card">
+    <form method="GET" class="filter-form-flex">
+      <div class="search-input-wrap">
+        <input type="text" name="q" placeholder="Search product name..." value="{{ search|default:'' }}">
+      </div>
+      <div class="select-wrap">
+        <select name="category" onchange="this.form.submit()">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if request.GET.category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="admin-btn admin-btn-secondary">Filter</button>
+      {% if search or request.GET.category %}
+        <a href="{% url 'manage_products' %}" class="clear-filter-link">Clear</a>
+      {% endif %}
+    </form>
+  </div>
 
-</body>
-</html>
+  <!-- Products Table -->
+  <div class="admin-card" style="margin-top: 20px;">
+    <div class="table-responsive">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>THUMBNAIL</th>
+            <th>PRODUCT NAME</th>
+            <th>CATEGORY</th>
+            <th>PRICE</th>
+            <th>MRP</th>
+            <th>STOCK</th>
+            <th>STATUS</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for product in products %}
+          <tr>
+            <td style="width: 70px;">
+              <div class="admin-product-thumb">
+                {% if product.image %}
+                  <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                {% else %}
+                  <div class="no-img-placeholder">👕</div>
+                {% endif %}
+              </div>
+            </td>
+            <td>
+              <b>{{ product.name }}</b>
+              {% if product.badge %}
+                <span class="badge-tag">{{ product.badge }}</span>
+              {% endif %}
+              {% if product.is_featured %}
+                <span class="badge-tag featured-tag">Featured</span>
+              {% endif %}
+            </td>
+            <td>{{ product.category.name|default:"—" }}</td>
+            <td><strong>₹{{ product.price }}</strong></td>
+            <td>
+              {% if product.original_price %}
+                <del class="muted">₹{{ product.original_price }}</del>
+              {% else %}
+                —
+              {% endif %}
+            </td>
+            <td>
+              {% if product.stock <= 0 %}
+                <span class="stock-pill-admin pill-red">Out of stock (0)</span>
+              {% elif product.stock <= 5 %}
+                <span class="stock-pill-admin pill-amber">Low ({{ product.stock }})</span>
+              {% else %}
+                <span class="stock-pill-admin pill-green">{{ product.stock }} in stock</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if product.available %}
+                <span class="status-pill pill-green">Active</span>
+              {% else %}
+                <span class="status-pill pill-red">Hidden</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="actions-group">
+                <a href="{% url 'product_detail' product.pk %}" target="_blank" class="btn-action" title="View in store">View</a>
+                <a href="{% url 'edit_product' product.pk %}" class="btn-action edit" title="Edit product">Edit</a>
+                <a href="{% url 'delete_product' product.pk %}" class="btn-action delete" title="Delete product">Delete</a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="text-center py-4">
+              <p class="muted">No products found. Click "+ ADD NEW PRODUCT" to add your first item.</p>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

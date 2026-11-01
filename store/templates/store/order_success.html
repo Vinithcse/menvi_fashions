@@ -1,0 +1,120 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Order Confirmed #{{ order.order_id }} | MENVI FASHIONS{% endblock %}
+
+{% block content %}
+<div class="success-page section-wrap">
+  <div class="success-card printable-invoice">
+    <!-- Success Animation / Badge -->
+    <div class="success-hero">
+      <div class="checkmark-circle">✓</div>
+      <h1>Order Placed Successfully!</h1>
+      <p class="muted">Thank you for ordering with MENVI FASHIONS. We are preparing your order for dispatch.</p>
+    </div>
+
+    <!-- Metadata Grid -->
+    <div class="order-meta-grid">
+      <div class="meta-item">
+        <small>ORDER NUMBER</small>
+        <b>#{{ order.order_id }}</b>
+      </div>
+      <div class="meta-item">
+        <small>DATE &amp; TIME</small>
+        <b>{{ order.created_at|date:"d M Y, h:i A" }}</b>
+      </div>
+      <div class="meta-item">
+        <small>PAYMENT STATUS</small>
+        <span class="status-badge {% if order.payment_status == 'paid' %}status-paid{% else %}status-pending{% endif %}">
+          {{ order.get_payment_status_display|upper }}
+        </span>
+      </div>
+      <div class="meta-item">
+        <small>PAYMENT METHOD</small>
+        <b>{{ order.get_payment_method_display }}</b>
+      </div>
+    </div>
+
+    <div class="order-details-layout">
+      <!-- Shipping Details -->
+      <div class="order-info-col">
+        <h3>Delivery Address</h3>
+        <p>
+          <b>{{ order.full_name }}</b><br>
+          {{ order.address }}<br>
+          {{ order.city }}, {{ order.state }} - <b>{{ order.pincode }}</b><br>
+          Phone: {{ order.phone }}<br>
+          Email: {{ order.email }}
+        </p>
+
+        <div class="delivery-estimate-box">
+          <span>📦 Estimated Delivery:</span>
+          <b>3 to 5 Business Days</b>
+        </div>
+      </div>
+
+      <!-- Itemized Order Table -->
+      <div class="order-items-col">
+        <h3>Items In This Order</h3>
+        <table class="receipt-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Size</th>
+              <th>Qty</th>
+              <th>Price</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in order.items.all %}
+            <tr>
+              <td>
+                <b>{{ item.product_name }}</b>
+              </td>
+              <td><span class="size-badge">{{ item.size }}</span></td>
+              <td>{{ item.quantity }}</td>
+              <td>₹{{ item.price }}</td>
+              <td><b>₹{{ item.line_total }}</b></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        <!-- Receipt Totals -->
+        <div class="receipt-totals">
+          <div class="receipt-row">
+            <span>Subtotal:</span>
+            <span>₹{{ order.subtotal }}</span>
+          </div>
+          {% if order.discount_amount > 0 %}
+          <div class="receipt-row discount-row">
+            <span>Promo Discount ({{ order.coupon_code }}):</span>
+            <span>−₹{{ order.discount_amount }}</span>
+          </div>
+          {% endif %}
+          <div class="receipt-row">
+            <span>Shipping:</span>
+            <span>{% if order.shipping_fee == 0 %}FREE{% else %}₹{{ order.shipping_fee }}{% endif %}</span>
+          </div>
+          <hr class="summary-divider">
+          <div class="receipt-row grand-total">
+            <span>Total Paid:</span>
+            <span>₹{{ order.total_amount }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions Strip -->
+    <div class="success-actions no-print">
+      <button type="button" class="btn white-btn" onclick="window.print()">
+        🖨️ Print Invoice
+      </button>
+      <a href="{% url 'product_list' %}" class="gold-button">
+        Continue Shopping <span>→</span>
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

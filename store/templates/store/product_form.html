@@ -1,140 +1,157 @@
+{% extends 'store/manage_base.html' %}
+{% load static %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block title %}{{ title }} | MENVI Fashions{% endblock %}
 
-    <title>{{ title }} | MENVI FASHIONS</title>
-
-    <style>
-        * { box-sizing: border-box; }
-
-        body {
-            margin: 0;
-            padding: 35px 16px;
-            background: #f5f5f2;
-            color: #111;
-            font-family: Arial, sans-serif;
-        }
-
-        .container {
-            max-width: 650px;
-            margin: auto;
-        }
-
-        .brand {
-            letter-spacing: 5px;
-            font-weight: bold;
-            font-size: 24px;
-        }
-
-        .card {
-            background: white;
-            padding: 28px;
-            margin-top: 25px;
-            border: 1px solid #e5e5e5;
-        }
-
-        h1 { font-size: 25px; }
-
-        .field { margin: 22px 0; }
-
-        label {
-            display: block;
-            margin-bottom: 9px;
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        input:not([type="checkbox"]):not([type="file"]),
-        textarea,
-        select {
-            width: 100%;
-            padding: 13px;
-            border: 1px solid #ccc;
-            font: inherit;
-            background: white;
-        }
-
-        input[type="file"] { max-width: 100%; }
-
-        input[type="checkbox"] { margin-right: 8px; }
-
-        .helptext {
-            display: block;
-            margin-top: 7px;
-            color: #777;
-            font-size: 12px;
-        }
-
-        .errorlist {
-            color: #b00020;
-            font-size: 13px;
-        }
-
-        button, .back {
-            display: inline-block;
-            padding: 14px 20px;
-            border: 0;
-            text-decoration: none;
-            font-size: 13px;
-            cursor: pointer;
-        }
-
-        button {
-            background: #111;
-            color: white;
-        }
-
-        .back {
-            background: #eee;
-            color: #111;
-            margin-left: 8px;
-        }
-
-        .actions { margin-top: 28px; }
-    </style>
-</head>
-
-<body>
-<div class="container">
-
-    <div class="brand">MENVI.</div>
-
-    <div class="card">
-        <h1>{{ title }}</h1>
-        <p>Enter your T-shirt product details below.</p>
-
-        <form method="POST" enctype="multipart/form-data">
-            {% csrf_token %}
-
-            {{ form.non_field_errors }}
-
-            {% for field in form %}
-                <div class="field">
-                    {{ field.label_tag }}
-                    {{ field }}
-                    {{ field.errors }}
-
-                    {% if field.help_text %}
-                        <small class="helptext">
-                            {{ field.help_text }}
-                        </small>
-                    {% endif %}
-                </div>
-            {% endfor %}
-
-            <div class="actions">
-                <button type="submit">SAVE PRODUCT</button>
-
-                <a class="back" href="{% url 'manage_products' %}">
-                    CANCEL
-                </a>
-            </div>
-        </form>
+{% block admin_content %}
+<div class="product-form-page">
+  <div class="page-header">
+    <div>
+      <nav class="breadcrumb-admin">
+        <a href="{% url 'manage_products' %}">Products</a> &gt; <span>{{ title }}</span>
+      </nav>
+      <h1>{{ title }}</h1>
+      <p class="muted">Fill in clothing specifications, images, pricing, and size inventory.</p>
     </div>
+  </div>
 
+  <div class="admin-card form-container-card">
+    <form method="POST" enctype="multipart/form-data" class="product-admin-form">
+      {% csrf_token %}
+
+      {{ form.non_field_errors }}
+
+      <!-- Basic Info Section -->
+      <div class="form-section-title">1. Basic Information</div>
+      <div class="form-grid-2">
+        <div class="admin-form-group">
+          <label for="{{ form.name.id_for_label }}">Product Name *</label>
+          {{ form.name }}
+          {{ form.name.errors }}
+        </div>
+
+        <div class="admin-form-group">
+          <label for="{{ form.category.id_for_label }}">Category</label>
+          {{ form.category }}
+          {{ form.category.errors }}
+        </div>
+      </div>
+
+      <div class="admin-form-group">
+        <label for="{{ form.description.id_for_label }}">Description &amp; Fabric Details</label>
+        {{ form.description }}
+        {{ form.description.errors }}
+        <small class="muted">Mention GSM (e.g. 240 GSM), fabric (100% Cotton), wash care, and fit silhouette.</small>
+      </div>
+
+      <!-- Pricing & Badges Section -->
+      <div class="form-section-title" style="margin-top: 25px;">2. Pricing &amp; Badges</div>
+      <div class="form-grid-3">
+        <div class="admin-form-group">
+          <label for="{{ form.price.id_for_label }}">Selling Price (₹) *</label>
+          {{ form.price }}
+          {{ form.price.errors }}
+        </div>
+
+        <div class="admin-form-group">
+          <label for="{{ form.original_price.id_for_label }}">MRP / Original Price (₹)</label>
+          {{ form.original_price }}
+          {{ form.original_price.errors }}
+          <small class="muted">Used for strikethrough discount calculation.</small>
+        </div>
+
+        <div class="admin-form-group">
+          <label for="{{ form.badge.id_for_label }}">Product Badge / Tag</label>
+          {{ form.badge }}
+          {{ form.badge.errors }}
+          <small class="muted">e.g. NEW DROP, 30% OFF, BESTSELLER</small>
+        </div>
+      </div>
+
+      <!-- Inventory by Size Section -->
+      <div class="form-section-title" style="margin-top: 25px;">3. Stock &amp; Size Inventory</div>
+      <p class="muted">Specify the stock quantity available for each clothing size:</p>
+      <div class="size-stock-inputs-row">
+        <div class="size-input-col">
+          <label>Size S</label>
+          {{ form.stock_s }}
+        </div>
+        <div class="size-input-col">
+          <label>Size M</label>
+          {{ form.stock_m }}
+        </div>
+        <div class="size-input-col">
+          <label>Size L</label>
+          {{ form.stock_l }}
+        </div>
+        <div class="size-input-col">
+          <label>Size XL</label>
+          {{ form.stock_xl }}
+        </div>
+        <div class="size-input-col">
+          <label>Size XXL</label>
+          {{ form.stock_xxl }}
+        </div>
+      </div>
+
+      <div class="admin-form-group" style="margin-top: 15px;">
+        <label for="{{ form.stock.id_for_label }}">Total Stock Override (Optional)</label>
+        {{ form.stock }}
+        {{ form.stock.errors }}
+        <small class="muted">Leave blank or auto-calculated as sum of sizes.</small>
+      </div>
+
+      <!-- Media & Visibility Section -->
+      <div class="form-section-title" style="margin-top: 25px;">4. Product Image &amp; Storefront Visibility</div>
+      <div class="admin-form-group">
+        <label for="{{ form.image.id_for_label }}">Product Image</label>
+        {{ form.image }}
+        {{ form.image.errors }}
+        {% if is_edit and product.image %}
+          <div class="current-img-preview" style="margin-top: 10px;">
+            <p class="muted">Current image:</p>
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" style="max-height: 120px; border-radius: 4px; border: 1px solid #ddd;">
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="admin-form-group">
+        <label for="{{ form.gallery_uploads.id_for_label }}">Additional product photos</label>
+        {{ form.gallery_uploads }}
+        {{ form.gallery_uploads.errors }}
+        <small class="muted">Select multiple angles. Customers can swipe through these photos on the product page.</small>
+        {% if is_edit and product.gallery_images.all %}<div class="current-img-preview" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">{% for gallery_image in product.gallery_images.all %}{% if gallery_image.image %}<img src="{{ gallery_image.image.url }}" alt="{{ gallery_image.alt_text }}" style="width:72px;height:86px;object-fit:cover;border:1px solid #ddd;">{% endif %}{% endfor %}</div>{% endif %}
+      </div>
+
+      <div class="admin-form-group">
+        <label for="{{ form.colors.id_for_label }}">Available colors</label>
+        {{ form.colors }}
+        {{ form.colors.errors }}
+        <small class="muted">Separate color names with commas. Each color appears as a selectable swatch on the product page.</small>
+      </div>
+
+      <div class="checkboxes-row">
+        <label class="admin-checkbox-label">
+          {{ form.available }}
+          <span>Available on Storefront (Customers can view and buy)</span>
+        </label>
+
+        <label class="admin-checkbox-label">
+          {{ form.is_featured }}
+          <span>Feature on Home Page Carousel</span>
+        </label>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="form-actions-bar">
+        <button type="submit" class="admin-btn admin-btn-primary">
+          💾 SAVE PRODUCT
+        </button>
+        <a href="{% url 'manage_products' %}" class="admin-btn admin-btn-secondary">
+          Cancel
+        </a>
+      </div>
+    </form>
+  </div>
 </div>
-</body>
-</html>
+{% endblock %}

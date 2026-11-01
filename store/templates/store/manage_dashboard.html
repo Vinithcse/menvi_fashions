@@ -1,0 +1,144 @@
+{% extends 'store/manage_base.html' %}
+{% load static %}
+
+{% block title %}Dashboard | MENVI Store Management{% endblock %}
+
+{% block admin_content %}
+<div class="dashboard-page">
+  <div class="page-header">
+    <div>
+      <h1>Dashboard Overview</h1>
+      <p class="muted">Live store metrics, inventory alerts, and sales performance.</p>
+    </div>
+    <div class="header-actions">
+      <a href="{% url 'add_product' %}" class="admin-btn admin-btn-primary">+ Add New Product</a>
+      <a href="{% url 'manage_stock' %}" class="admin-btn admin-btn-secondary">Check Stock</a>
+    </div>
+  </div>
+
+  <!-- Metric Cards Grid -->
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-icon">👕</div>
+      <div class="metric-info">
+        <small>TOTAL PRODUCTS</small>
+        <strong>{{ total_products }}</strong>
+      </div>
+    </div>
+
+    <div class="metric-card {% if low_stock_products > 0 %}metric-warning{% endif %}">
+      <div class="metric-icon">⚠️</div>
+      <div class="metric-info">
+        <small>LOW STOCK ALERTS</small>
+        <strong>{{ low_stock_products }}</strong>
+        <span class="sub-stat">{{ out_of_stock }} out of stock</span>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon">🛍️</div>
+      <div class="metric-info">
+        <small>TOTAL ORDERS</small>
+        <strong>{{ total_orders }}</strong>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon">💰</div>
+      <div class="metric-info">
+        <small>TOTAL REVENUE</small>
+        <strong>₹{{ total_revenue }}</strong>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon">🏷️</div>
+      <div class="metric-info">
+        <small>ACTIVE OFFERS</small>
+        <strong>{{ active_offers }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Action Banners -->
+  <div class="quick-banners-grid">
+    <div class="quick-banner">
+      <div class="qb-icon">📦</div>
+      <div class="qb-text">
+        <h3>Stock &amp; Inventory Management</h3>
+        <p>Monitor per-size inventory (S to XXL), prevent stockouts, and bulk update stock levels.</p>
+      </div>
+      <a href="{% url 'manage_stock' %}" class="admin-btn admin-btn-sm">Manage Stock →</a>
+    </div>
+
+    <div class="quick-banner">
+      <div class="qb-icon">🏷️</div>
+      <div class="qb-text">
+        <h3>Discounts &amp; Promotional Offers</h3>
+        <p>Create percentage coupons, flat price drops, and seasonal streetwear campaigns.</p>
+      </div>
+      <a href="{% url 'manage_offers' %}" class="admin-btn admin-btn-sm">Manage Offers →</a>
+    </div>
+  </div>
+
+  <!-- Recent Orders Table -->
+  <div class="admin-card" style="margin-top: 30px;">
+    <div class="card-header-flex">
+      <div>
+        <h2>Recent Customer Orders</h2>
+        <p class="muted">Latest purchases placed across India via Online Payment &amp; COD.</p>
+      </div>
+      <a href="{% url 'manage_orders' %}" class="admin-link">View All Orders →</a>
+    </div>
+
+    <div class="table-responsive">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>ORDER ID</th>
+            <th>DATE</th>
+            <th>CUSTOMER</th>
+            <th>PAYMENT</th>
+            <th>AMOUNT</th>
+            <th>STATUS</th>
+            <th>ACTION</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in recent_orders %}
+          <tr>
+            <td><b>#{{ order.order_id }}</b></td>
+            <td>{{ order.created_at|date:"d M, h:i A" }}</td>
+            <td>
+              <b>{{ order.full_name }}</b><br>
+              <small class="muted">{{ order.city }}, {{ order.state }}</small>
+            </td>
+            <td>
+              <span class="pay-method-pill">{{ order.get_payment_method_display }}</span><br>
+              <span class="status-pill {% if order.payment_status == 'paid' %}pill-green{% else %}pill-amber{% endif %}">
+                {{ order.get_payment_status_display }}
+              </span>
+            </td>
+            <td><strong>₹{{ order.total_amount }}</strong></td>
+            <td>
+              <span class="status-pill status-{{ order.order_status }}">
+                {{ order.get_order_status_display }}
+              </span>
+            </td>
+            <td>
+              <a href="{% url 'manage_orders' %}?q={{ order.order_id }}" class="btn-action">Inspect</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center py-4">
+              <p class="muted">No orders placed yet. Orders will appear here in real-time as customers check out.</p>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

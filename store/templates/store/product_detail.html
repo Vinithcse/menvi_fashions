@@ -1,0 +1,321 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} | MENVI FASHIONS{% endblock %}
+
+{% block content %}
+<div class="product-detail-page section-wrap">
+  <!-- Breadcrumb -->
+  <nav class="catalog-breadcrumb">
+    <a href="{% url 'home' %}">Home</a> &gt; 
+    <a href="{% url 'product_list' %}">Shop Men</a> &gt; 
+    {% if product.category %}
+      <a href="{% url 'product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a> &gt; 
+    {% endif %}
+    <span style="color:var(--text-primary); font-weight:700;">{{ product.name }}</span>
+  </nav>
+
+  <div class="product-detail-layout">
+    <!-- Left Column: High-Res Editorial Photography Gallery -->
+    <div class="detail-gallery">
+      <div class="detail-main-frame{% if product.all_images|length > 1 %} has-secondary{% endif %}">
+        <img id="mainProductImage" src="{{ product.all_images.0 }}" alt="{{ product.name }}" data-image-index="0">
+        {% if product.all_images|length > 1 %}<img id="secondaryProductImage" src="{{ product.all_images.1 }}" alt="{{ product.name }} alternate view" loading="lazy">{% endif %}
+        <button class="gallery-arrow gallery-prev" type="button" aria-label="Previous product image" onclick="stepProductImage(-1)">‹</button>
+        <button class="gallery-arrow gallery-next" type="button" aria-label="Next product image" onclick="stepProductImage(1)">›</button>
+        <div class="gallery-count"><span id="galleryCurrent">1</span> / {{ product.all_images|length }}</div>
+        <div class="gallery-color-picker" aria-label="Choose product color">
+          <small>COLOR</small>
+          {% for color in product.color_list %}
+            <button type="button" class="gallery-color-swatch {% if forloop.first %}selected{% endif %}" data-color="{{ color }}" title="{{ color }}" aria-label="Choose {{ color }}" onclick="selectProductColor(this)"></button>
+          {% endfor %}
+        </div>
+        
+        {% if product.badge %}
+          <span class="product-badge" style="font-size:11px; padding:6px 12px;">{{ product.badge }}</span>
+        {% elif product.discount_percent > 0 %}
+          <span class="product-badge discount-badge" style="font-size:11px; padding:6px 12px;">{{ product.discount_percent }}% OFF</span>
+        {% endif %}
+      </div>
+      <div class="detail-thumbnails" aria-label="Product images">
+        {% for image_url in product.all_images %}
+          <button type="button" class="detail-thumbnail {% if forloop.first %}active{% endif %}" data-image-index="{{ forloop.counter0 }}" data-image-url="{{ image_url }}" onclick="showProductImage({{ forloop.counter0 }})" aria-label="View product image {{ forloop.counter }}"><img src="{{ image_url }}" alt="{{ product.name }} view {{ forloop.counter }}" loading="lazy"></button>
+        {% endfor %}
+      </div>
+
+      <div class="detail-trust-cards">
+        <div class="detail-trust-card">
+          <span>FABRIC SPEC</span>
+          <b>240+ GSM Heavy</b>
+        </div>
+        <div class="detail-trust-card">
+          <span>100% ORGANIC</span>
+          <b>Combed Cotton</b>
+        </div>
+        <div class="detail-trust-card">
+          <span>EASY EXCHANGE</span>
+          <b>7-Day Swap</b>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Purchasing & Technical Specs -->
+    <div class="detail-info-col">
+      <span class="detail-collection-kicker">{{ product.category.name|default:"STUDIO DROP" }} // SERIES 04</span>
+      <h1 class="detail-title">{{ product.name }}</h1>
+
+      <p class="detail-intro">Premium men's streetwear, made for everyday wear.</p>
+
+      <!-- Price Box -->
+      <div class="detail-pricing-box">
+        <span class="detail-price">₹{{ product.price }}</span>
+        {% if product.original_price and product.original_price > product.price %}
+          <span class="detail-mrp">MRP ₹{{ product.original_price }}</span>
+          <span class="detail-discount-tag">{{ product.discount_percent }}% OFF</span>
+        {% endif %}
+        <span class="tax-disclaimer">Inclusive of all local taxes and import duties</span>
+      </div>
+
+      <!-- Stock Status -->
+      <div>
+        {% if not product.is_in_stock %}
+          <span class="stock-status-pill stock-out">✕ Currently Sold Out in Archive</span>
+        {% elif product.is_low_stock %}
+          <span class="stock-status-pill stock-low">⚡ Low Inventory: Only {{ product.stock }} pieces remaining</span>
+        {% else %}
+          <span class="stock-status-pill stock-in">✓ In Stock &amp; Ready for Fast Dispatch</span>
+        {% endif %}
+      </div>
+
+      <!-- Add to Bag / Buy Now Form -->
+      <form action="{% url 'cart_add' product.pk %}" method="POST" id="productForm">
+        {% csrf_token %}
+        <input type="hidden" name="color" id="selectedProductColor" value="{{ product.color_list.0 }}">
+
+        <!-- Size Selection Header -->
+        <div class="size-header-row">
+          <span>SELECT SIZE:</span>
+          <button type="button" class="size-guide-link" onclick="openSizeModal()">Size Guide 📏</button>
+        </div>
+
+        <div class="size-radio-grid">
+          {% for size_stock in size_stocks %}
+            <label class="size-tile-label {% if size_stock.stock <= 0 %}disabled{% endif %}">
+              <input type="radio" name="size" value="{{ size_stock.size }}"
+                     {% if size_stock.size == 'M' and size_stock.stock > 0 %}checked{% elif forloop.first and size_stock.stock > 0 %}checked{% endif %}
+                     {% if size_stock.stock <= 0 %}disabled{% endif %}
+                     data-stock="{{ size_stock.stock }}">
+              <div class="size-tile-box">
+                <span>{{ size_stock.size }}</span>
+              </div>
+            </label>
+          {% empty %}
+            {% for sz in "S,M,L,XL,XXL"|make_list %}
+              <label class="size-tile-label">
+                <input type="radio" name="size" value="{{ sz }}" {% if sz == 'M' %}checked{% endif %}>
+                <div class="size-tile-box"><span>{{ sz }}</span></div>
+              </label>
+            {% endfor %}
+          {% endfor %}
+        </div>
+
+        <!-- Quantity & Actions -->
+        <div class="qty-and-actions">
+          <div class="qty-row">
+            <span>QUANTITY:</span>
+            <div class="qty-stepper">
+              <button type="button" onclick="adjustDetailQty(-1)">−</button>
+              <input type="number" id="productQty" name="quantity" value="1" min="1" max="{{ product.stock }}" readonly>
+              <button type="button" onclick="adjustDetailQty(1, {{ product.stock }})">+</button>
+            </div>
+          </div>
+
+          {% if product.is_in_stock %}
+            <div class="detail-primary-actions">
+              <button type="submit" name="add_to_cart" class="btn-solid-dark btn-full">
+                <span>＋</span> ADD TO BAG
+              </button>
+              <button type="button" class="detail-wishlist-action" aria-pressed="false" onclick="toggleDetailWishlist(this)">
+                <span aria-hidden="true">♡</span> WISHLIST
+              </button>
+            </div>
+            <button type="submit" name="buy_now" value="true" class="btn-outline-dark btn-full detail-buy-now">
+              ⚡ BUY NOW (DIRECT TO CHECKOUT)
+            </button>
+          {% else %}
+            <button type="button" class="btn-solid-dark btn-full" style="opacity:0.5; cursor:not-allowed;" disabled>
+              SOLD OUT IN ARCHIVE
+            </button>
+          {% endif %}
+        </div>
+      </form>
+
+      <!-- Specifications Accordion -->
+      <div class="detail-specs-accordion">
+        <details open>
+          <summary><b>Silhouette &amp; Fit</b></summary>
+          <div class="accordion-body">
+            <p>{{ product.description|default:"Cut in an intentional drop-shoulder silhouette with widened chest geometry and reduced collar sag. Designed to drape without clinging, giving clean structural presence." }}</p>
+          </div>
+        </details>
+
+        <details>
+          <summary><b>Fabric Engineering (240+ GSM)</b></summary>
+          <div class="accordion-body">
+            <ul>
+              <li><b>Composition:</b> 100% Super-Combed Long Staple Cotton</li>
+              <li><b>Fabric Weight:</b> 240+ GSM High-Density Weave</li>
+              <li><b>Finishing:</b> Pre-shrunk &amp; Bio-washed with natural enzyme wash</li>
+              <li><b>Screenprint:</b> High-density discharge screenprint for zero hand-feel texture</li>
+            </ul>
+          </div>
+        </details>
+
+        <details>
+          <summary><b>Wash &amp; Garment Care</b></summary>
+          <div class="accordion-body">
+            <p>Machine wash cold (30°C max) inside out. Do not tumble dry. Do not iron directly on graphics. Dry flat in shade to preserve garment geometry.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary><b>Shipping &amp; 7-Day Exchange</b></summary>
+          <div class="accordion-body">
+            <p>• <b>Fast Dispatch:</b> Orders packed and dispatched within 24 hours.</p>
+            <p>• <b>Delivery:</b> 3 to 5 business days nationwide express shipping.</p>
+            <p>• <b>Size Exchange:</b> 7-day hassle-free size replacement support.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related Recommendations -->
+  {% if related_products %}
+  <section style="margin-top: 70px;">
+    <div class="editorial-heading-row">
+      <div>
+        <p class="heading-meta-eyebrow">COMPLETE THE FIT</p>
+        <h2>Recommended Pairings</h2>
+      </div>
+    </div>
+    <div class="product-grid">
+      {% for rel in related_products %}
+      <article class="product-card" data-product-id="{{ rel.id }}">
+        <a class="product-image" href="{% url 'product_detail' rel.pk %}">
+          {% if rel.image %}
+            <img src="{{ rel.image.url }}" alt="{{ rel.name }}" loading="lazy">
+          {% else %}
+            <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=85" alt="{{ rel.name }}" loading="lazy">
+          {% endif %}
+          {% if rel.badge %}<span class="product-badge">{{ rel.badge }}</span>{% endif %}
+        </a>
+        <div class="product-info">
+          <a class="product-name" href="{% url 'product_detail' rel.pk %}">{{ rel.name }}</a>
+          <div class="price-row">
+            <strong>₹{{ rel.price }}</strong>
+            {% if rel.original_price and rel.original_price > rel.price %}<del>₹{{ rel.original_price }}</del>{% endif %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+
+<!-- Size Chart Modal -->
+<div class="modal-overlay" id="sizeGuideModal" onclick="closeSizeModal(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 style="font-family:var(--font-editorial); font-size:22px; text-transform:uppercase;">MENVI Sizing Matrix (Inches)</h3>
+      <button type="button" class="modal-close" onclick="closeSizeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="muted" style="margin-bottom:15px;">All garments are cut in an intentional oversized drop-shoulder fit. Choose your normal size for boxy streetwear fit, or size down for tailored fit.</p>
+      <table class="size-table">
+        <thead>
+          <tr>
+            <th>SIZE</th>
+            <th>CHEST</th>
+            <th>LENGTH</th>
+            <th>SHOULDER</th>
+            <th>SLEEVE</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><b>S</b></td><td>42"</td><td>28"</td><td>21"</td><td>8.5"</td></tr>
+          <tr><td><b>M</b></td><td>44"</td><td>29"</td><td>22"</td><td>9.0"</td></tr>
+          <tr><td><b>L</b></td><td>46"</td><td>30"</td><td>23"</td><td>9.5"</td></tr>
+          <tr><td><b>XL</b></td><td>48"</td><td>31"</td><td>24"</td><td>10.0"</td></tr>
+          <tr><td><b>XXL</b></td><td>50"</td><td>32"</td><td>25"</td><td>10.5"</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const productImageUrls = [{% for image_url in product.all_images %}'{{ image_url|escapejs }}'{% if not forloop.last %},{% endif %}{% endfor %}];
+  let activeProductImage = 0;
+  function showProductImage(index) {
+    if (!productImageUrls.length) return;
+    activeProductImage = (index + productImageUrls.length) % productImageUrls.length;
+    const image = document.getElementById('mainProductImage');
+    image.src = productImageUrls[activeProductImage];
+    image.dataset.imageIndex = activeProductImage;
+    const secondaryImage = document.getElementById('secondaryProductImage');
+    if (secondaryImage) {
+      const secondaryIndex = (activeProductImage + 1) % productImageUrls.length;
+      secondaryImage.src = productImageUrls[secondaryIndex];
+      secondaryImage.alt = '{{ product.name|escapejs }} alternate view ' + (secondaryIndex + 1);
+    }
+    document.getElementById('galleryCurrent').textContent = activeProductImage + 1;
+    document.querySelectorAll('.detail-thumbnail').forEach((thumb, i) => thumb.classList.toggle('active', i === activeProductImage));
+  }
+  function stepProductImage(step) { showProductImage(activeProductImage + step); }
+  function toggleDetailWishlist(button) {
+    const active = button.getAttribute('aria-pressed') !== 'true';
+    button.setAttribute('aria-pressed', String(active));
+    button.classList.toggle('selected', active);
+    button.querySelector('span').textContent = active ? '♥' : '♡';
+    showNotification(active ? 'Added to your wishlist' : 'Removed from your wishlist');
+  }
+  function selectProductColor(button) {
+    document.getElementById('selectedProductColor').value = button.dataset.color;
+    document.querySelectorAll('.gallery-color-swatch').forEach((swatch) => swatch.classList.toggle('selected', swatch === button));
+  }
+  document.querySelectorAll('.gallery-color-swatch').forEach((swatch) => {
+    const key = swatch.dataset.color.toLowerCase();
+    const colors = { 'obsidian black': '#171717', 'black': '#171717', 'vintage charcoal': '#565656', 'charcoal': '#565656', 'bone ecru': '#e6ddcc', 'ecru': '#e6ddcc', 'white': '#f4f1e8', 'midnight navy': '#1b2842', 'navy': '#1b2842', 'olive': '#626345', 'red': '#a33932' };
+    swatch.style.setProperty('--swatch-color', colors[key] || key);
+  });
+  const galleryFrame = document.querySelector('.detail-main-frame');
+  let galleryTouchX = 0;
+  galleryFrame?.addEventListener('touchstart', (event) => { galleryTouchX = event.changedTouches[0].clientX; }, { passive: true });
+  galleryFrame?.addEventListener('touchend', (event) => {
+    const delta = event.changedTouches[0].clientX - galleryTouchX;
+    if (Math.abs(delta) > 45) stepProductImage(delta < 0 ? 1 : -1);
+  }, { passive: true });
+
+  function adjustDetailQty(delta, maxStock = 99) {
+    const input = document.getElementById('productQty');
+    if (!input) return;
+    let val = (parseInt(input.value) || 1) + delta;
+    if (val < 1) val = 1;
+    if (val > maxStock) val = maxStock;
+    input.value = val;
+  }
+
+  function openSizeModal() {
+    document.getElementById('sizeGuideModal')?.classList.add('open');
+  }
+  function closeSizeModal(e) {
+    if (!e || e.target.id === 'sizeGuideModal' || e.target.classList.contains('modal-close')) {
+      document.getElementById('sizeGuideModal')?.classList.remove('open');
+    }
+  }
+</script>
+{% endblock %}

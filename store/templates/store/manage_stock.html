@@ -1,0 +1,101 @@
+{% extends 'store/manage_base.html' %}
+{% load static %}
+
+{% block title %}Stock & Inventory Management | MENVI Fashions{% endblock %}
+
+{% block admin_content %}
+<div class="stock-management-page">
+  <div class="page-header">
+    <div>
+      <h1>Stock &amp; Inventory Management</h1>
+      <p class="muted">Live clothing inventory control across all size variants (S, M, L, XL, XXL). Update quantities directly.</p>
+    </div>
+    <div>
+      <a href="{% url 'manage_products' %}" class="admin-btn admin-btn-secondary">Manage Catalog</a>
+    </div>
+  </div>
+
+  <!-- Stock Legend & Quick Stats -->
+  <div class="stock-legend-bar">
+    <div class="legend-item"><span class="dot dot-green"></span> In Stock (&gt; 5 units)</div>
+    <div class="legend-item"><span class="dot dot-amber"></span> Low Stock (1–5 units)</div>
+    <div class="legend-item"><span class="dot dot-red"></span> Out of Stock (0 units)</div>
+  </div>
+
+  <!-- Product Inventory Grid/Table -->
+  <div class="admin-card" style="margin-top: 20px;">
+    {% for product in products %}
+    <div class="stock-item-row">
+      <form method="POST" action="{% url 'manage_stock' %}" class="stock-update-form">
+        {% csrf_token %}
+        <input type="hidden" name="product_id" value="{{ product.id }}">
+
+        <div class="stock-item-header">
+          <div class="stock-product-meta">
+            {% if product.image %}
+              <img src="{{ product.image.url }}" alt="{{ product.name }}" class="stock-thumb">
+            {% else %}
+              <div class="stock-thumb placeholder">👕</div>
+            {% endif %}
+            <div>
+              <h3>{{ product.name }}</h3>
+              <p class="muted">{{ product.category.name|default:"Streetwear" }} • ₹{{ product.price }}</p>
+            </div>
+          </div>
+
+          <div class="stock-total-badge">
+            Total Inventory: 
+            <b class="{% if product.stock == 0 %}text-red{% elif product.stock <= 5 %}text-amber{% else %}text-green{% endif %}">
+              {{ product.stock }} units
+            </b>
+          </div>
+        </div>
+
+        <!-- Size Variant Inputs -->
+        <div class="sizes-stock-editor">
+          {% for sz in "S,M,L,XL,XXL"|make_list %}
+            <div class="size-col-box">
+              <span class="size-label">SIZE {{ sz }}</span>
+              <div class="size-input-wrap">
+                <!-- Fetch current stock for this size -->
+                {% with match_found=0 %}
+                  {% for ss in product.size_stocks.all %}
+                    {% if ss.size == sz %}
+                      <input type="number" name="stock_{{ product.id }}_{{ sz }}" value="{{ ss.stock }}" min="0" class="stock-num-input {% if ss.stock == 0 %}input-red{% elif ss.stock <= 3 %}input-amber{% endif %}">
+                      <div class="quick-inc-btns">
+                        <button type="button" onclick="adjustInput(this, 1)">+1</button>
+                        <button type="button" onclick="adjustInput(this, 5)">+5</button>
+                      </div>
+                    {% endif %}
+                  {% endfor %}
+                {% endwith %}
+              </div>
+            </div>
+          {% endfor %}
+
+          <!-- Save Button for this product -->
+          <div class="stock-save-col">
+            <button type="submit" class="admin-btn admin-btn-primary btn-save-stock">
+              💾 UPDATE INVENTORY
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+    {% empty %}
+    <p class="muted text-center py-4">No products in store. Please add products first.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function adjustInput(btn, delta) {
+    const input = btn.closest('.size-input-wrap').querySelector('.stock-num-input');
+    if (input) {
+      input.value = Math.max(0, (parseInt(input.value) || 0) + delta);
+    }
+  }
+</script>
+{% endblock %}

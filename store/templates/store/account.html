@@ -1,0 +1,106 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}My Account & Order History | MENVI FASHIONS{% endblock %}
+
+{% block content %}
+<div class="account-container section-wrap">
+  <!-- Member Header -->
+  <div class="account-hero-header">
+    <div>
+      <span class="detail-collection-kicker">COLLECTIVE PROFILE</span>
+      <h1>Hello, {{ user.first_name|default:user.username }}.</h1>
+      <p class="account-user-meta">Verified mobile: <b>+91 {{ user.customer_profile.phone|default:'—' }}</b> · Email: <b>{{ user.email|default:'Optional' }}</b> · Member since {{ user.date_joined|date:"M Y" }}</p>
+    </div>
+    
+    <div>
+      <form method="post" action="{% url 'customer_logout' %}">{% csrf_token %}<button type="submit" class="btn-outline-dark" style="padding:10px 20px; font-size:11px;">SIGN OUT</button></form>
+    </div>
+  </div>
+
+  <!-- Account KPI Strip -->
+  <div class="account-kpi-strip">
+    <div class="account-kpi-card">
+      <small>TOTAL ORDERS PLACED</small>
+      <strong>{{ orders.count }}</strong>
+    </div>
+    <div class="account-kpi-card">
+      <small>DELIVERY PRIVILEGE</small>
+      <strong style="font-size:16px; color:var(--accent-ochre);">FREE EXPRESS OVER ₹999</strong>
+    </div>
+    <div class="account-kpi-card">
+      <small>MEMBERSHIP TIER</small>
+      <strong style="font-size:16px;">STUDIO SYNDICATE</strong>
+    </div>
+  </div>
+
+  <!-- Orders Section -->
+  <div>
+    <div class="editorial-heading-row" style="padding-top:10px;">
+      <div>
+        <h2 class="orders-section-title">Order History &amp; Tracking</h2>
+      </div>
+      <a class="editorial-link-action" href="{% url 'product_list' %}">
+        Shop Latest Drops <span>→</span>
+      </a>
+    </div>
+
+    <div class="orders-list-wrap">
+      {% for order in orders %}
+      <article class="order-card-editorial">
+        <div class="order-card-header">
+          <div>
+            <span class="order-ref">#{{ order.order_id }}</span>
+            <span class="order-date">Placed on {{ order.created_at|date:"d M Y, h:i A" }}</span>
+          </div>
+          <div>
+            <span class="stock-status-pill {% if order.order_status == 'delivered' %}stock-in{% elif order.order_status == 'cancelled' %}stock-out{% else %}stock-low{% endif %}">
+              STATUS: {{ order.get_order_status_display|upper }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Items Ordered -->
+        <div class="order-items-preview">
+          {% for item in order.items.all %}
+          <div class="order-item-inline">
+            <div class="order-item-title">
+              <b>{{ item.product_name }}</b>
+              <span>{{ item.color }} · Size {{ item.size }} × {{ item.quantity }}</span>
+            </div>
+            <div>
+              <b>₹{{ item.line_total }}</b>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="order-card-footer">
+          <div>
+            <span>Payment: <b>{{ order.get_payment_method_display }}</b></span>
+            <span style="margin-left: 10px; color:var(--text-tertiary);">({{ order.get_payment_status_display }})</span>
+          </div>
+          <div class="order-total-sum">
+            <span>Total: </span>
+            <strong>₹{{ order.total_amount }}</strong>
+          </div>
+          <div>
+            <a href="{% url 'customer_order_detail' order.order_id %}" class="btn-solid-dark" style="padding:8px 16px; font-size:11px;">
+              VIEW INVOICE &amp; TRACKING <span>→</span>
+            </a>
+          </div>
+        </div>
+      </article>
+      {% empty %}
+      <div class="empty-state" style="background:var(--bg-bone); padding:60px 20px; text-align:center; border:1px solid var(--border-hairline);">
+        <p style="font-size:16px; color:var(--text-primary); margin:0 0 8px; font-weight:700;">No archive orders placed yet.</p>
+        <p style="color:var(--text-secondary); margin:0 0 24px;">Browse the latest 240+ GSM drop-shoulder tees and heavy hoodies.</p>
+        <a class="btn-solid-dark" href="{% url 'product_list' %}">
+          EXPLORE THE COLLECTION <span>→</span>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

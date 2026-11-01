@@ -1,0 +1,61 @@
+{% extends 'store/base.html' %}
+{% load static %}
+{% block title %}Secure payment | MENVI FASHIONS{% endblock %}
+{% block content %}
+<section class="razorpay-page section-wrap">
+  <div class="razorpay-card">
+    <form id="paymentCsrf" hidden>{% csrf_token %}</form>
+    <p class="account-kicker">SECURE CHECKOUT · RAZORPAY</p>
+    <h1>Complete your order.</h1>
+    <p class="razorpay-copy">Your payment is handled securely by Razorpay. Card details are entered in Razorpay Checkout and never stored by MENVI FASHIONS.</p>
+    <div class="razorpay-order-row"><span>Order reference</span><strong>{{ order.order_id }}</strong></div>
+    <div class="razorpay-order-row"><span>Delivering to</span><strong>{{ order.full_name }} · +91 {{ order.phone }}</strong></div>
+    <div class="razorpay-total"><span>Total payable</span><strong>₹{{ order.total_amount }}</strong></div>
+    <button id="razorpayPay" class="account-submit" type="button">PAY SECURELY <span>→</span></button>
+    <p id="razorpayError" class="field-error" role="alert" hidden></p>
+    <a class="razorpay-back" href="{% url 'checkout' %}">Return to checkout</a>
+  </div>
+</section>
+{% endblock %}
+{% block extra_scripts %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+(() => {
+  const button = document.getElementById('razorpayPay');
+  const errorBox = document.getElementById('razorpayError');
+  button.addEventListener('click', () => {
+    errorBox.hidden = true;
+    const checkout = new Razorpay({
+      key: '{{ razorpay_key_id|escapejs }}',
+      amount: {{ razorpay_amount }},
+      currency: 'INR',
+      name: 'MENVI FASHIONS',
+      description: 'Order {{ order.order_id|escapejs }}',
+      order_id: '{{ razorpay_order_id|escapejs }}',
+      prefill: { name: '{{ order.full_name|escapejs }}', email: '{{ order.email|escapejs }}', contact: '{{ order.phone|escapejs }}' },
+      notes: { store_order_id: '{{ order.order_id|escapejs }}' },
+      theme: { color: '#181715' },
+      handler: async (response) => {
+        const body = new URLSearchParams(response);
+        const csrf = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '{{ csrf_token }}';
+        body.append('csrfmiddlewaretoken', csrf);
+        try {
+          const result = await fetch('{% url "verify_payment" %}', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' }, body });
+          const data = await result.json();
+          if (!result.ok || data.status !== 'success') throw new Error(data.message || 'Payment could not be verified.');
+          window.location.assign(data.redirect_url);
+        } catch (error) {
+          errorBox.textContent = error.message;
+          errorBox.hidden = false;
+        }
+      },
+      modal: { ondismiss: () => { button.disabled = false; button.textContent = 'PAY SECURELY'; } }
+    });
+    checkout.on('payment.failed', (event) => { errorBox.textContent = event.error?.description || 'Payment failed. Please try again.'; errorBox.hidden = false; });
+    button.disabled = true;
+    button.textContent = 'OPENING SECURE CHECKOUT…';
+    checkout.open();
+  });
+})();
+</script>
+{% endblock %}

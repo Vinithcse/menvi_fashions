@@ -1,0 +1,108 @@
+{% extends 'store/manage_base.html' %}
+{% load static %}
+
+{% block title %}Customer Orders | MENVI Fashions{% endblock %}
+
+{% block admin_content %}
+<div class="orders-management-page">
+  <div class="page-header">
+    <div>
+      <h1>Customer Orders Management</h1>
+      <p class="muted">Track placed orders, update fulfillment and shipping stages, and monitor payments.</p>
+    </div>
+  </div>
+
+  <!-- Filter Pills -->
+  <div class="admin-card" style="margin-bottom: 20px;">
+    <div class="status-filters-pills">
+      <a href="{% url 'manage_orders' %}" class="filter-pill {% if not status_filter %}active{% endif %}">All Orders</a>
+      <a href="{% url 'manage_orders' %}?status=placed" class="filter-pill {% if status_filter == 'placed' %}active{% endif %}">Placed</a>
+      <a href="{% url 'manage_orders' %}?status=processing" class="filter-pill {% if status_filter == 'processing' %}active{% endif %}">Processing</a>
+      <a href="{% url 'manage_orders' %}?status=shipped" class="filter-pill {% if status_filter == 'shipped' %}active{% endif %}">Shipped</a>
+      <a href="{% url 'manage_orders' %}?status=delivered" class="filter-pill {% if status_filter == 'delivered' %}active{% endif %}">Delivered</a>
+      <a href="{% url 'manage_orders' %}?status=cancelled" class="filter-pill {% if status_filter == 'cancelled' %}active{% endif %}">Cancelled</a>
+    </div>
+  </div>
+
+  <!-- Orders List -->
+  <div class="admin-card">
+    <div class="table-responsive">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>ORDER REF</th>
+            <th>DATE</th>
+            <th>CUSTOMER DETAILS</th>
+            <th>ITEMS ORDERED</th>
+            <th>PAYMENT</th>
+            <th>TOTAL</th>
+            <th>ORDER STATUS</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+          <tr>
+            <td>
+              <b>#{{ order.order_id }}</b>
+            </td>
+            <td>{{ order.created_at|date:"d M Y, h:i A" }}</td>
+            <td>
+              <b>{{ order.full_name }}</b><br>
+              <small>{{ order.phone }} | {{ order.email }}</small><br>
+              <small class="muted">{{ order.address }}, {{ order.city }} - {{ order.pincode }}</small>
+            </td>
+            <td>
+              <div class="order-items-snippet">
+                {% for item in order.items.all %}
+                  <div>
+                    • <b>{{ item.product_name }}</b> 
+                    <span class="size-badge">{{ item.size }}</span> × {{ item.quantity }}
+                  </div>
+                {% empty %}
+                  <span class="muted">No items recorded</span>
+                {% endfor %}
+              </div>
+            </td>
+            <td>
+              <span class="pay-method-pill">{{ order.get_payment_method_display }}</span><br>
+              <span class="status-pill {% if order.payment_status == 'paid' %}pill-green{% else %}pill-amber{% endif %}">
+                {{ order.get_payment_status_display }}
+              </span>
+              {% if order.payment_id %}
+                <br><small class="muted">{{ order.payment_id }}</small>
+              {% endif %}
+            </td>
+            <td>
+              <strong style="font-size: 15px;">₹{{ order.total_amount }}</strong>
+              {% if order.discount_amount > 0 %}
+                <br><small class="text-green">Disc: ₹{{ order.discount_amount }}</small>
+              {% endif %}
+            </td>
+            <td>
+              <!-- Status Update Form -->
+              <form method="POST" action="{% url 'manage_orders' %}" class="order-status-form">
+                {% csrf_token %}
+                <input type="hidden" name="order_id" value="{{ order.order_id }}">
+                <select name="order_status" onchange="this.form.submit()" class="status-select select-{{ order.order_status }}">
+                  <option value="placed" {% if order.order_status == 'placed' %}selected{% endif %}>Placed</option>
+                  <option value="processing" {% if order.order_status == 'processing' %}selected{% endif %}>Processing</option>
+                  <option value="shipped" {% if order.order_status == 'shipped' %}selected{% endif %}>Shipped</option>
+                  <option value="delivered" {% if order.order_status == 'delivered' %}selected{% endif %}>Delivered</option>
+                  <option value="cancelled" {% if order.order_status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                </select>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center py-4">
+              <p class="muted">No orders found matching this filter.</p>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

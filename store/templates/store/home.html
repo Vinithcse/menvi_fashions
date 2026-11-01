@@ -1,89 +1,76 @@
+{% extends 'store/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080808">
-  <meta name="description" content="Discover premium graphic tees and modern streetwear at ZENZEE by Menvi Fashions.">
-  <title>ZENZEE | MENVI FASHIONS — Premium Streetwear</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'store/css/home.css' %}">
-</head>
-<body>
-  <div class="announcement-bar">
-    <div class="announcement-left"><span>Free shipping on orders above ₹999</span><i></i><span>Secure checkout</span><i></i><span>Easy returns</span></div>
-    <div class="announcement-right"><a href="#track">Track order</a><a href="#help">Help</a></div>
+
+{% block title %}MENVI FASHIONS | Premium Men's Streetwear{% endblock %}
+
+{% block content %}
+<section class="menvi-hero menvi-home-hero" id="home">
+  <img class="menvi-home-hero-image" src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&amp;fit=crop&amp;w=2200&amp;q=90" alt="Men's streetwear campaign editorial" fetchpriority="high">
+  <div class="menvi-home-hero-shade" aria-hidden="true"></div>
+  <div class="menvi-hero-copy">
+    <p class="menvi-eyebrow"><span></span> MEN'S STREETWEAR · PROUDLY MADE IN INDIA</p>
+    <h1>Own the<br><em>attitude.</em></h1>
+    <p class="menvi-hero-description">Custom, bold, unapologetic. Discover everyday streetwear made for the way you move.</p>
+    <div class="menvi-hero-actions">
+      <a class="menvi-button" href="{% url 'product_list' %}">Shop men <span>→</span></a>
+      <a class="menvi-text-link" href="{% url 'product_list' %}?category=oversized">Explore oversized</a>
+    </div>
+    <div class="menvi-hero-note"><span>MENVI FASHIONS</span><span>MADE FOR YOUR EVERYDAY</span></div>
   </div>
+</section>
 
-  <header class="site-header">
-    <a class="brand" href="#home" aria-label="ZENZEE home"><span class="brand-name">ZENZ<span class="brand-crown">♛</span>EE</span><span class="brand-sub">MENVI FASHIONS</span></a>
-    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
-    <nav class="main-nav" id="mainNav" aria-label="Main navigation">
-      <a class="active" href="#home">Home</a><a href="#new-arrivals">New Arrivals</a><a href="#products">T-Shirts</a><a href="#categories">Oversized</a><a href="#categories">Hoodies</a><a href="#collection">Collections</a>
-    </nav>
-    <div class="header-actions"><button aria-label="Search" class="icon-button" id="searchToggle"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button><a class="icon-button account-link" href="#account" aria-label="Account"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5"></circle><path d="M4.5 21c.5-4.2 3.1-6.4 7.5-6.4s7 2.2 7.5 6.4"></path></svg></a><a class="icon-button cart-link" href="#cart" aria-label="Shopping cart"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.5L22 8H6"></path><circle cx="10" cy="21" r="1"></circle><circle cx="18" cy="21" r="1"></circle></svg><span class="cart-count">0</span></a></div>
-  </header>
-  <form class="search-panel" id="searchPanel" role="search"><input type="search" placeholder="Search tees, prints, collections…" aria-label="Search products"><button type="submit">Search</button></form>
+<section class="menvi-benefits" aria-label="MENVI service details">
+  <span>Designed for men</span><i></i><span>Thoughtful everyday quality</span><i></i><span>Free shipping over ₹999</span><i></i><span>Easy 7-day size exchange</span>
+</section>
 
-  <main>
-    <section class="hero" id="home">
-      <div class="hero-shade"></div>
-      <div class="hero-copy"><p class="eyebrow">STREETWEAR REDEFINED</p><h1>WEAR<br>YOUR<br><em>STORY</em></h1><p class="hero-description">Premium T-shirts for the ones<br class="desktop-break"> who stand different.</p><a class="gold-button" href="#products">Shop now <span>→</span></a></div>
-      <div class="hero-side-note"><span class="side-crown">♛</span><p>MORE THAN<br>JUST<br>CLOTHES</p><small>PREMIUM<br>COMFORT<br>BOLD DESIGNS<br>EVERYDAY STYLE</small></div>
-      <div class="hero-caption">OWN YOUR LOOK. MAKE YOUR MARK.</div>
-    </section>
+{% if active_offers %}
+<section class="menvi-offers" aria-label="Current offers">
+  {% for offer in active_offers %}
+  <button type="button" class="menvi-offer" onclick="copyOfferCode('{{ offer.code|escapejs }}')"><span class="menvi-offer-label">A LITTLE EXTRA</span><strong>{{ offer.title }}</strong><span>Use {{ offer.code }} · Copy code</span></button>
+  {% endfor %}
+</section>
+{% endif %}
 
-    <section class="service-strip" aria-label="Shopping benefits">
-      <div class="service-item"><span class="service-icon">♧</span><div><b>Free Shipping</b><small>On orders above ₹999</small></div></div>
-      <div class="service-item"><span class="service-icon">◇</span><div><b>Secure Payments</b><small>Safe & secure checkout</small></div></div>
-      <div class="service-item"><span class="service-icon">↻</span><div><b>Easy Returns</b><small>Hassle-free returns</small></div></div>
-      <div class="service-item"><span class="service-icon">♧</span><div><b>Customer Support</b><small>We're here to help</small></div></div>
-    </section>
+<section class="menvi-section menvi-collections" id="collections">
+  <div class="menvi-section-heading"><div><p class="menvi-eyebrow">FIND YOUR FIT</p><h2>Made for your rotation.</h2></div><a class="menvi-arrow-link" href="{% url 'product_list' %}">Shop all men’s styles <span>→</span></a></div>
+  <div class="menvi-collection-grid">
+    <a class="menvi-collection menvi-collection-oversized" href="{% url 'product_list' %}?category=oversized"><img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Men's oversized T-shirt collection" loading="lazy"><span class="menvi-collection-index">01 / THE RELAXED FIT</span><span class="menvi-collection-name">Oversized T-Shirts <b>↗</b></span></a>
+    <a class="menvi-collection menvi-collection-regular" href="{% url 'product_list' %}?category=t-shirts"><img src="https://images.unsplash.com/photo-1583743814966-8936f37f4678?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Men's regular fit T-shirt collection" loading="lazy"><span class="menvi-collection-index">02 / THE EVERYDAY FIT</span><span class="menvi-collection-name">Regular Fit T-Shirts <b>↗</b></span></a>
+  </div>
+</section>
 
-    <section class="category-section section-wrap" id="categories">
-      <div class="category-list">
-        <a class="category" href="#products"><img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=360&q=85" alt="Graphic T-shirt"><span>T-Shirts</span></a>
-        <a class="category" href="#products"><img src="https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=360&q=85" alt="Oversized streetwear"><span>Oversized</span></a>
-        <a class="category" href="#products"><img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=360&q=85" alt="Hoodie"><span>Hoodies</span></a>
-        <a class="category" href="#new-arrivals"><img src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=360&q=85" alt="New collection style"><span>New Arrivals</span></a>
-        <a class="category" href="#collection"><img src="https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=360&q=85" alt="Printed T-shirt"><span>Prints</span></a>
-        <a class="category" href="#products"><img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=360&q=85" alt="Best-selling tee"><span>Best Sellers</span></a>
+<section class="menvi-section menvi-products-section" id="bestsellers">
+  <div class="menvi-section-heading"><div><p class="menvi-eyebrow">THE COMMUNITY FAVOURITES</p><h2>Best sellers.</h2></div><a class="menvi-arrow-link" href="{% url 'product_list' %}">Explore all <span>→</span></a></div>
+  <div class="product-grid menvi-product-grid">
+    {% for product in products %}
+    <article class="product-card" data-product-id="{{ product.id }}">
+      <a class="product-image" href="{% url 'product_detail' product.pk %}">
+        {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">{% else %}<img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&amp;fit=crop&amp;w=800&amp;q=85" alt="{{ product.name }}" loading="lazy">{% endif %}
+        <button class="wishlist-btn" type="button" aria-label="Add {{ product.name }} to wishlist">♡</button>
+        {% if product.badge %}<span class="product-badge">{{ product.badge }}</span>{% elif product.discount_percent > 0 %}<span class="product-badge discount-badge">{{ product.discount_percent }}% OFF</span>{% endif %}
+        {% if not product.is_in_stock %}<div class="out-of-stock-overlay">SOLD OUT</div>{% endif %}
+      </a>
+      <div class="product-info"><div class="product-cat-name">{{ product.category.name|default:"MENVI ESSENTIALS" }}</div><a class="product-name" href="{% url 'product_detail' product.pk %}">{{ product.name }}</a>
+        <div class="price-row"><strong>₹{{ product.price }}</strong>{% if product.original_price and product.original_price > product.price %}<del>₹{{ product.original_price }}</del><span class="discount">{{ product.discount_percent }}% OFF</span>{% endif %}</div>
+        <div class="quick-add-wrap"><div class="size-row" data-product-id="{{ product.id }}" aria-label="Select size"><button type="button" data-size="S" class="size-btn">S</button><button type="button" data-size="M" class="size-btn chosen">M</button><button type="button" data-size="L" class="size-btn">L</button><button type="button" data-size="XL" class="size-btn">XL</button><button type="button" data-size="XXL" class="size-btn">XXL</button></div>
+        {% if product.is_in_stock %}<button class="quick-cart-btn" onclick="quickAddToCart({{ product.id }}, this)" aria-label="Add {{ product.name }} to bag">+ ADD TO BAG</button>{% else %}<button class="quick-cart-btn disabled" disabled>SOLD OUT</button>{% endif %}</div>
       </div>
-    </section>
+    </article>
+    {% empty %}<div class="empty-state"><p class="muted">New styles are on their way. Check back soon.</p></div>{% endfor %}
+  </div>
+</section>
 
-    <section class="products-section section-wrap" id="products">
-      <div class="section-heading"><p class="eyebrow dark-eyebrow">FEATURED</p><h2>Best Sellers</h2><span class="heading-underline"></span><a class="view-all" href="#products">View all <span>→</span></a></div>
-      <div class="product-grid">
-        {% if products %}
-          {% for product in products|slice:":4" %}
-          <article class="product-card">
-            <a class="product-image" href="{% if product.get_absolute_url %}{{ product.get_absolute_url }}{% else %}#products{% endif %}"><img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy"><button class="wishlist" type="button" aria-label="Add {{ product.name }} to wishlist">♡</button>{% if forloop.first %}<span class="product-badge">New</span>{% endif %}</a>
-            <div class="product-info"><a class="product-name" href="#products">{{ product.name }}</a><div class="price-row"><strong>₹{{ product.price }}</strong>{% if product.original_price %}<del>₹{{ product.original_price }}</del>{% endif %}</div><div class="size-row"><button type="button">S</button><button type="button">M</button><button type="button">L</button><button type="button">XL</button><button class="add-cart" type="button" aria-label="Add to cart">＋</button></div></div>
-          </article>
-          {% endfor %}
-        {% else %}
-          <article class="product-card"><a class="product-image" href="#products"><img src="https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=700&q=90" alt="Black graphic street tee" loading="lazy"><button class="wishlist" type="button" aria-label="Add to wishlist">♡</button><span class="product-badge">New</span></a><div class="product-info"><a class="product-name" href="#products">Wolf Street Tee</a><div class="price-row"><strong>₹699</strong><del>₹999</del><span class="discount">30% OFF</span></div><div class="size-row"><button>S</button><button>M</button><button>L</button><button>XL</button><button class="add-cart" aria-label="Add to cart">＋</button></div></div></article>
-          <article class="product-card"><a class="product-image" href="#products"><img src="https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=700&q=90" alt="White printed T-shirt" loading="lazy"><button class="wishlist" type="button" aria-label="Add to wishlist">♡</button></a><div class="product-info"><a class="product-name" href="#products">Samurai Rage Tee</a><div class="price-row"><strong>₹699</strong><del>₹999</del><span class="discount">30% OFF</span></div><div class="size-row"><button>S</button><button>M</button><button>L</button><button>XL</button><button class="add-cart" aria-label="Add to cart">＋</button></div></div></article>
-          <article class="product-card"><a class="product-image" href="#products"><img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=90" alt="Black premium graphic tee" loading="lazy"><button class="wishlist" type="button" aria-label="Add to wishlist">♡</button></a><div class="product-info"><a class="product-name" href="#products">Rise Again Tee</a><div class="price-row"><strong>₹699</strong><del>₹999</del><span class="discount">30% OFF</span></div><div class="size-row"><button>S</button><button>M</button><button>L</button><button>XL</button><button class="add-cart" aria-label="Add to cart">＋</button></div></div></article>
-          <article class="product-card"><a class="product-image" href="#products"><img src="https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=700&q=90" alt="Printed summer streetwear tee" loading="lazy"><button class="wishlist" type="button" aria-label="Add to wishlist">♡</button></a><div class="product-info"><a class="product-name" href="#products">Paradise Vibes Tee</a><div class="price-row"><strong>₹699</strong><del>₹999</del><span class="discount">30% OFF</span></div><div class="size-row"><button>S</button><button>M</button><button>L</button><button>XL</button><button class="add-cart" aria-label="Add to cart">＋</button></div></div></article>
-        {% endif %}
-      </div>
-    </section>
+<section class="menvi-promo">
+  <div class="menvi-promo-image"><img src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&amp;fit=crop&amp;w=1400&amp;q=85" alt="Menvi streetwear collection" loading="lazy"></div>
+  <div class="menvi-promo-copy"><p class="menvi-eyebrow">THE MENVI POINT OF VIEW</p><h2>Good clothes.<br>Better <em>energy.</em></h2><p>Personal style should feel like your own. Start with the fit you love, find the pieces that feel right, and make them yours.</p><a class="menvi-button" href="{% url 'product_list' %}">Find your next favourite <span>→</span></a></div>
+</section>
 
-    <section class="collection-banner" id="collection"><div class="collection-image"></div><div class="collection-copy"><p class="eyebrow">NEW COLLECTION</p><h2>BORN <em>DIFFERENT</em></h2><p>A collection for those who do things differently.</p><a class="gold-button" href="#products">Explore collection <span>→</span></a></div></section>
-
-    <section class="why-section section-wrap"><div class="why-copy"><h2>Why Choose <span>ZENZEE</span></h2><span class="heading-underline left-underline"></span><div class="benefit-grid"><div><span>◇</span><b>Premium Quality</b><small>Made for everyday wear</small></div><div><span>♧</span><b>Trending Designs</b><small>For every mood</small></div><div><span>♧</span><b>All Day Comfort</b><small>Soft & breathable</small></div><div><span>☆</span><b>Made for You</b><small>Express your style</small></div></div></div><div class="why-photos"><img src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=800&q=85" alt="Streetwear look" loading="lazy"><img src="https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=800&q=85" alt="Modern casual outfit" loading="lazy"></div></section>
-
-    <section class="style-section section-wrap"><div class="section-heading"><h2>Shop by Style</h2><span class="heading-underline"></span></div><div class="style-grid"><a href="#products" class="style-card style-one"><span>T-Shirts<small>Explore now →</small></span></a><a href="#products" class="style-card style-two"><span>Oversized<small>Explore now →</small></span></a><a href="#products" class="style-card style-three"><span>Hoodies<small>Explore now →</small></span></a><a href="#products" class="style-card style-four"><span>Collections<small>Explore now →</small></span></a></div></section>
-
-    <section class="social-section section-wrap"><div class="social-heading"><div><h2>Follow Our Journey</h2><p>Real people. Real style. <b>#ZENZEE</b></p></div><a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">View Instagram →</a></div><div class="social-grid"><img src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=300&q=80" alt="Streetwear inspiration" loading="lazy"><img src="https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=300&q=80" alt="Streetwear outfit" loading="lazy"><img src="https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=300&q=80" alt="Graphic tee" loading="lazy"><img src="https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=300&q=80" alt="T-shirt detail" loading="lazy"><img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=300&q=80" alt="Everyday tee" loading="lazy"><img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=300&q=80" alt="Hoodie look" loading="lazy"></div></section>
-  </main>
-
-  <footer class="site-footer"><div class="newsletter"><div class="newsletter-title"><span>✉</span><div><b>Join the ZENZEE Community</b><small>Get exclusive offers, new drops and more.</small></div></div><form id="newsletterForm"><label class="sr-only" for="newsletterEmail">Email address</label><input id="newsletterEmail" type="email" placeholder="Enter your email" required><button type="submit">Subscribe</button></form></div><div class="footer-bottom"><a class="brand footer-brand" href="#home"><span class="brand-name">ZENZEE</span><span class="brand-sub">MENVI FASHIONS</span></a><p>© {% now "Y" %} Menvi Fashions. All rights reserved.</p><div><a href="#privacy">Privacy</a><a href="#terms">Terms</a><a href="#contact">Contact</a></div></div></footer>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="{% static 'store/js/home.js' %}" defer></script>
-</body>
-</html>
+<section class="menvi-section menvi-products-section menvi-arrivals" id="new-arrivals">
+  <div class="menvi-section-heading"><div><p class="menvi-eyebrow">JUST LANDED</p><h2>New arrivals.</h2></div><a class="menvi-arrow-link" href="{% url 'product_list' %}?sort=newest">See what’s new <span>→</span></a></div>
+  <div class="product-grid menvi-product-grid">
+    {% for product in new_arrivals %}
+    <article class="product-card" data-product-id="{{ product.id }}"><a class="product-image" href="{% url 'product_detail' product.pk %}">{% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">{% else %}<img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&amp;fit=crop&amp;w=800&amp;q=85" alt="{{ product.name }}" loading="lazy">{% endif %}{% if product.badge %}<span class="product-badge">{{ product.badge }}</span>{% endif %}</a><div class="product-info"><div class="product-cat-name">{{ product.category.name|default:"MENVI ESSENTIALS" }}</div><a class="product-name" href="{% url 'product_detail' product.pk %}">{{ product.name }}</a><div class="price-row"><strong>₹{{ product.price }}</strong>{% if product.original_price and product.original_price > product.price %}<del>₹{{ product.original_price }}</del>{% endif %}</div></div></article>
+    {% empty %}<p class="muted">New arrivals are coming soon.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}
