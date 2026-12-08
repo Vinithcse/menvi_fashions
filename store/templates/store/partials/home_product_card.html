@@ -1,0 +1,52 @@
+<article class="product-card home-product-card home-reveal" data-product-id="{{ product.id }}" data-product-name="{{ product.name }}" data-product-price="{{ product.price }}" data-product-quick-url="{% url 'home_quick_view' product.pk %}" data-product-cart-url="{% url 'cart_add' product.pk %}">
+  <div class="product-media home-product-media" data-color-images="{{ product.home_color_images_json }}">
+    {% with back_image=product.home_back_images.0 %}
+    <a class="product-image home-product-image" href="{{ product.get_absolute_url }}" aria-label="View {{ product.name }}">
+      {% if product.image or product.home_default_image_url %}
+      <img class="home-product-front" src="{% if product.image %}{{ product.image.url }}{% else %}{{ product.home_default_image_url }}{% endif %}" data-default-src="{% if product.image %}{{ product.image.url }}{% else %}{{ product.home_default_image_url }}{% endif %}" alt="{{ product.name }}" width="900" height="1200" loading="lazy" decoding="async">
+      {% else %}<span class="product-image-empty" aria-hidden="true"></span>{% endif %}
+      {% if back_image.image %}<img class="home-product-back" src="{{ back_image.image.url }}" data-default-src="{{ back_image.image.url }}" alt="Back view of {{ product.name }}" width="900" height="1200" loading="lazy" decoding="async">
+      {% elif back_image.image_url %}<img class="home-product-back" src="{{ back_image.image_url }}" data-default-src="{{ back_image.image_url }}" alt="Back view of {{ product.name }}" width="900" height="1200" loading="lazy" decoding="async">{% endif %}
+      {% if product.badge %}<span class="product-badge">{{ product.badge }}</span>{% elif product.discount_percent > 0 %}<span class="product-badge discount-badge">{{ product.discount_percent }}% OFF</span>{% endif %}
+      {% if not product.is_in_stock %}<span class="out-of-stock-overlay">SOLD OUT</span>{% endif %}
+    </a>
+    {% if back_image.image or back_image.image_url %}<button class="home-back-image-toggle" type="button" aria-pressed="false" aria-label="Show back view of {{ product.name }}">View back</button>{% endif %}
+    {% endwith %}
+    <form class="wishlist-form" method="post" action="{% url 'wishlist_toggle' product.pk %}">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="wishlist-btn {% if product.pk in wishlist_product_ids %}active{% endif %}" type="submit" data-product-name="{{ product.name }}" aria-label="{% if product.pk in wishlist_product_ids %}Remove{% else %}Add{% endif %} {{ product.name }} to wishlist" aria-pressed="{% if product.pk in wishlist_product_ids %}true{% else %}false{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.3 5.8a5 5 0 0 0-7.1 0L12 7l-1.2-1.2a5 5 0 0 0-7.1 7.1l1.2 1.2 7.1 7.1 7.1-7.1 1.2-1.2a5 5 0 0 0 0-7.1Z" {% if product.pk in wishlist_product_ids %}fill="currentColor"{% else %}fill="none"{% endif %} stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </button>
+    </form>
+    <button class="home-quick-view-trigger" type="button" data-open-quick-view aria-label="Quick view {{ product.name }}">Quick view <span aria-hidden="true">+</span></button>
+  </div>
+
+  <div class="product-info home-product-info">
+    <div class="product-cat-name">{% if product.category %}{{ product.category.name }}{% endif %}</div>
+    <a class="product-name" href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+    <div class="price-row"><strong>₹{{ product.price }}</strong>{% if product.original_price and product.original_price > product.price %}<del>₹{{ product.original_price }}</del><span class="discount">{{ product.discount_percent }}% OFF</span>{% endif %}</div>
+
+    <div class="quick-add-wrap">
+      <div class="size-row" data-product-id="{{ product.id }}" data-selected-color="{{ product.color_list.0 }}" role="group" aria-label="Choose a size for {{ product.name }}">
+        {% for size_stock in product.size_stocks.all %}
+        <button type="button" data-size="{{ size_stock.size }}" data-size-color="{{ size_stock.color }}" class="size-btn{% if size_stock.stock <= 0 %} unavailable{% endif %}" aria-label="Size {{ size_stock.size }}{% if size_stock.stock <= 0 %}, out of stock{% endif %}" aria-pressed="false" {% if size_stock.stock <= 0 %}disabled{% endif %}>{{ size_stock.size }}</button>
+        {% empty %}
+        <button type="button" data-size="S" data-size-color="{{ product.color_list.0 }}" class="size-btn" aria-label="Size S" aria-pressed="false">S</button>
+        <button type="button" data-size="M" data-size-color="{{ product.color_list.0 }}" class="size-btn" aria-label="Size M" aria-pressed="false">M</button>
+        <button type="button" data-size="L" data-size-color="{{ product.color_list.0 }}" class="size-btn" aria-label="Size L" aria-pressed="false">L</button>
+        <button type="button" data-size="XL" data-size-color="{{ product.color_list.0 }}" class="size-btn" aria-label="Size XL" aria-pressed="false">XL</button>
+        <button type="button" data-size="XXL" data-size-color="{{ product.color_list.0 }}" class="size-btn" aria-label="Size XXL" aria-pressed="false">XXL</button>
+        {% endfor %}
+      </div>
+      {% if product.color_list %}
+      <div class="home-product-swatches" role="group" aria-label="Available colours for {{ product.name }}">
+        {% for color in product.color_list %}
+        <button class="home-color-swatch" type="button" data-color="{{ color }}" data-color-hex="{% for color_name, color_hex in product.color_hexes.items %}{% if color_name == color %}{{ color_hex }}{% endif %}{% endfor %}" aria-label="Choose {{ color }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" title="{{ color }}"><span aria-hidden="true"></span></button>
+        {% endfor %}
+        <span class="home-color-name" aria-live="polite">{{ product.color_list.0 }}</span>
+      </div>
+      {% endif %}
+      {% if product.is_in_stock %}<button class="quick-cart-btn" type="button" onclick="quickAddToCart({{ product.id }}, this)" aria-label="Add {{ product.name }} to bag">Add to bag</button>{% else %}<button class="quick-cart-btn disabled" type="button" disabled>Sold out</button>{% endif %}
+    </div>
+  </div>
+</article>

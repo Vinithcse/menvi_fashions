@@ -1,0 +1,26 @@
+{% extends 'store/seller/base.html' %}
+{% block content %}
+<p><a href="{% url 'seller_orders' %}">← Orders</a></p>
+<div class="seller-page-head">
+  <div><p class="seller-eyebrow">ORDER DETAIL</p><h1>#{{ order.order_id }}</h1><span>{{ order.get_order_status_display }} · {{ order.get_payment_status_display }}</span></div>
+  <div class="seller-document-actions">
+    {% if can_view_invoice and invoice %}<a class="seller-button" href="{% url 'seller_invoice_print' invoice.pk %}">Print Invoice</a><a class="seller-button seller-button-light" href="{% url 'seller_invoice_pdf' invoice.pk %}">Download PDF</a>{% endif %}
+    {% if can_generate_invoice and not invoice %}<form method="post" action="{% url 'seller_invoice_generate' order.order_id %}">{% csrf_token %}<button type="submit">Generate Invoice</button></form>{% endif %}
+    {% if invoice and perms.store.change_invoice %}<form method="post" action="{% url 'seller_invoice_email' invoice.pk %}">{% csrf_token %}<button type="submit">Email Invoice</button></form>{% endif %}
+    {% if can_print_documents %}<a class="seller-button seller-button-light" href="{% url 'seller_packing_slip' order.order_id %}">Packing Slip</a><a class="seller-button seller-button-light" href="{% url 'seller_shipping_label' order.order_id %}">Shipping Label</a>{% endif %}
+    {% if can_issue_credit_note and invoice and order.order_status == 'refunded' %}<form method="post" action="{% url 'seller_credit_note_generate' invoice.pk %}">{% csrf_token %}<label class="sr-only" for="credit-reason">Credit note reason</label><input id="credit-reason" name="reason" placeholder="Credit note reason"><button type="submit">Issue Credit Note</button></form>{% endif %}
+  </div>
+</div>
+<section class="seller-detail-grid">
+  <article class="seller-panel"><h2>Customer &amp; delivery</h2><p><strong>{{ order.full_name }}</strong><br>{{ order.email }}<br>{{ order.phone }}</p><p>{{ order.address }}{% if order.landmark %}, {{ order.landmark }}{% endif %}<br>{{ order.city }}, {{ order.state }} {{ order.pincode }}</p><h3>Payment</h3><p>{{ order.get_payment_method_display }} / {{ order.get_payment_status_display }}<br>Gateway transaction: {{ order.payment_id|default:'—' }}<br>Server verified: {% if order.payment_status == 'paid' %}Yes{% else %}No{% endif %}</p></article>
+  <article class="seller-panel"><h2>Items</h2>{% for item in order.items.all %}<p><strong>{{ item.product_name }}</strong><br>Size {{ item.size }} · Colour {{ item.color|default:'—' }} · SKU {{ item.sku|default:'Not configured' }}<br>Qty {{ item.quantity }} · ₹{{ item.price }} each</p>{% endfor %}<p><strong>Total ₹{{ order.total_amount }}</strong></p></article>
+</section>
+<section class="seller-detail-grid">
+  <article class="seller-panel"><h2>Shipping details</h2>{% if can_change %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="shipping">{{ shipping_form.as_p }}<button>Save shipping details</button></form>{% else %}<p>{{ shipping.courier_name|default:'Courier not set' }} · AWB {{ shipping.awb_number|default:'—' }} · {{ shipping.expected_delivery_date|default:'—' }}</p>{% endif %}</article>
+  <article class="seller-panel"><h2>Update status</h2>{% if can_change %}{% if allowed_next %}<form method="post" onsubmit="return this.new_status.value !== 'cancelled' || confirm('Cancel this order and restore its recorded stock?')">{% csrf_token %}<input type="hidden" name="action" value="status">{{ status_form.as_p }}<button>Save status</button></form>{% else %}<p>This order has no further status transitions.</p>{% endif %}{% else %}<p>Read-only access.</p>{% endif %}</article>
+</section>
+<section class="seller-detail-grid">
+  <article class="seller-panel"><h2>Status timeline</h2><ol class="seller-timeline">{% for event in timeline %}<li><strong>{{ event.get_to_status_display }}</strong><small>{{ event.created_at|date:'d M Y H:i' }}{% if event.changed_by %} · {{ event.changed_by.username }}{% endif %}</small>{% if event.note %}<p>{{ event.note }}</p>{% endif %}</li>{% empty %}<li>Historical timeline is not available for this order yet.</li>{% endfor %}</ol></article>
+  <article class="seller-panel"><h2>Internal notes</h2>{% for note in notes %}<p><strong>{{ note.author|default:'Staff' }}</strong> · {{ note.created_at|date:'d M Y H:i' }}<br>{{ note.body }}</p>{% empty %}<p>No staff notes.</p>{% endfor %}{% if can_change %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="note">{{ note_form.as_p }}<button>Add internal note</button></form>{% endif %}</article>
+</section>
+{% endblock %}

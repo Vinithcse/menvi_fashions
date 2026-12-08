@@ -3,24 +3,37 @@
 
 {% block title %}MENVI FASHIONS | Premium Men's Streetwear{% endblock %}
 
+{% block extra_head %}<link rel="stylesheet" href="{% static 'store/css/home.css' %}">{% endblock %}
+
 {% block content %}
-<section class="menvi-hero menvi-home-hero" id="home">
-  <img class="menvi-home-hero-image" src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&amp;fit=crop&amp;w=2200&amp;q=90" alt="Men's streetwear campaign editorial" fetchpriority="high">
+<section class="menvi-hero menvi-home-hero" id="home" aria-labelledby="homeHeroTitle">
+  <img class="menvi-home-hero-image" src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&amp;fit=crop&amp;w=1440&amp;q=82" srcset="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&amp;fit=crop&amp;w=640&amp;q=78 640w, https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&amp;fit=crop&amp;w=960&amp;q=80 960w, https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&amp;fit=crop&amp;w=1440&amp;q=82 1440w, https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&amp;fit=crop&amp;w=1920&amp;q=82 1920w" sizes="100vw" width="1920" height="1120" alt="Men's streetwear campaign editorial" fetchpriority="high">
   <div class="menvi-home-hero-shade" aria-hidden="true"></div>
   <div class="menvi-hero-copy">
-    <p class="menvi-eyebrow"><span></span> MEN'S STREETWEAR · PROUDLY MADE IN INDIA</p>
-    <h1>Own the<br><em>attitude.</em></h1>
-    <p class="menvi-hero-description">Custom, bold, unapologetic. Discover everyday streetwear made for the way you move.</p>
+    <p class="menvi-eyebrow"><span></span> MEN'S STREETWEAR · THE MENVI COLLECTION</p>
+    <h1 id="homeHeroTitle">Made to<br>move <em>your way.</em></h1>
+    <p class="menvi-hero-description">Considered fits. Everyday confidence. Meet the pieces that make getting dressed feel effortless.</p>
     <div class="menvi-hero-actions">
-      <a class="menvi-button" href="{% url 'product_list' %}">Shop men <span>→</span></a>
-      <a class="menvi-text-link" href="{% url 'product_list' %}?category=oversized">Explore oversized</a>
+      <a class="menvi-button" href="{% url 'product_list' %}">Shop the collection <span>→</span></a>
+      <a class="menvi-text-link" href="#collections">Discover your fit</a>
     </div>
-    <div class="menvi-hero-note"><span>MENVI FASHIONS</span><span>MADE FOR YOUR EVERYDAY</span></div>
+    <div class="menvi-hero-note"><span>THE NEW EVERYDAY</span><span>MEN'S STREETWEAR</span></div>
   </div>
 </section>
 
 <section class="menvi-benefits" aria-label="MENVI service details">
-  <span>Designed for men</span><i></i><span>Thoughtful everyday quality</span><i></i><span>Free shipping over ₹999</span><i></i><span>Easy 7-day size exchange</span>
+  <div class="menvi-benefit"><span class="menvi-benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4-9-4Z"></path><path d="M3 7v10l9 4 9-4V7M12 11v10"></path></svg></span><span><strong>Complimentary shipping</strong><small>On orders over ₹{{ free_shipping_threshold }}</small></span></div>
+  <div class="menvi-benefit"><span class="menvi-benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5"></path><path d="M20 12a8 8 0 1 1-2.35-5.65L20 9"></path></svg></span><span><strong>Order updates</strong><small>Track your MENVI order online</small></span></div>
+  <div class="menvi-benefit"><span class="menvi-benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="1"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"></path></svg></span><span><strong>Secure checkout</strong><small>Cash on delivery available</small></span></div>
+  <div class="menvi-benefit"><span class="menvi-benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2"></path><path d="M4 13h3v6H6a2 2 0 0 1-2-2v-4Zm16 0h-3v6h1a2 2 0 0 0 2-2v-4ZM17 19a5 5 0 0 1-5 3h-1"></path></svg></span><span><strong>Personal support</strong><small><a href="tel:{{ store_contact_phone|cut:' ' }}">Call MENVI</a></small></span></div>
+</section>
+
+<section class="home-brand-marquee" aria-label="MENVI brand values">
+  <span class="sr-only">Designed for daily wear · Made for movement · Find your own fit · Wear it your way</span>
+  <div class="home-brand-marquee-track" aria-hidden="true">
+    <span>DESIGNED FOR DAILY WEAR</span><i></i><span>MADE FOR MOVEMENT</span><i></i><span>FIND YOUR OWN FIT</span><i></i><span>WEAR IT YOUR WAY</span><i></i>
+    <span>DESIGNED FOR DAILY WEAR</span><i></i><span>MADE FOR MOVEMENT</span><i></i><span>FIND YOUR OWN FIT</span><i></i><span>WEAR IT YOUR WAY</span><i></i>
+  </div>
 </section>
 
 {% if active_offers %}
@@ -31,46 +44,112 @@
 </section>
 {% endif %}
 
-<section class="menvi-section menvi-collections" id="collections">
-  <div class="menvi-section-heading"><div><p class="menvi-eyebrow">FIND YOUR FIT</p><h2>Made for your rotation.</h2></div><a class="menvi-arrow-link" href="{% url 'product_list' %}">Shop all men’s styles <span>→</span></a></div>
-  <div class="menvi-collection-grid">
-    <a class="menvi-collection menvi-collection-oversized" href="{% url 'product_list' %}?category=oversized"><img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Men's oversized T-shirt collection" loading="lazy"><span class="menvi-collection-index">01 / THE RELAXED FIT</span><span class="menvi-collection-name">Oversized T-Shirts <b>↗</b></span></a>
-    <a class="menvi-collection menvi-collection-regular" href="{% url 'product_list' %}?category=t-shirts"><img src="https://images.unsplash.com/photo-1583743814966-8936f37f4678?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Men's regular fit T-shirt collection" loading="lazy"><span class="menvi-collection-index">02 / THE EVERYDAY FIT</span><span class="menvi-collection-name">Regular Fit T-Shirts <b>↗</b></span></a>
+{% if countdown_offer %}
+<section class="home-featured-offer home-reveal" aria-labelledby="featuredOfferTitle" data-countdown-end="{{ countdown_offer.valid_until|date:'Y-m-d' }}">
+  <div class="home-featured-offer-copy">
+    <p class="menvi-eyebrow">FEATURED OFFER</p>
+    <h2 id="featuredOfferTitle">{{ countdown_offer.title }}</h2>
+    {% if countdown_offer.description %}<p>{{ countdown_offer.description }}</p>{% endif %}
+    <button class="home-offer-code" type="button" onclick="copyOfferCode('{{ countdown_offer.code|escapejs }}')" aria-label="Copy offer code {{ countdown_offer.code }}">{{ countdown_offer.code }} <span>Copy code</span></button>
+    <p class="home-offer-end-date">Offer valid through {{ countdown_offer.valid_until|date:'F j, Y' }}.</p>
+  </div>
+  <div class="home-offer-countdown" role="timer" aria-label="Time remaining for this offer" aria-live="off">
+    <span><strong data-countdown-days></strong><small>Days</small></span>
+    <span><strong data-countdown-hours></strong><small>Hours</small></span>
+    <span><strong data-countdown-minutes></strong><small>Minutes</small></span>
+    <span><strong data-countdown-seconds></strong><small>Seconds</small></span>
+  </div>
+</section>
+{% endif %}
+
+<section class="menvi-section home-category-section home-reveal" id="collections" aria-labelledby="homeCategoryTitle">
+  <div class="menvi-section-heading">
+    <div><p class="menvi-eyebrow">THE MENVI EDIT</p><h2 id="homeCategoryTitle">Shop by category.</h2></div>
+    <a class="menvi-arrow-link" href="{% url 'product_list' %}">View all styles <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="home-category-grid">
+    {% for category in categories %}
+    <a class="home-category-tile" href="{% url 'category_products' category.slug %}">
+      <span class="home-category-image">
+        {% if category.home_tile_image %}<img src="{{ category.home_tile_image.url }}" alt="{{ category.name }} collection" width="600" height="800" loading="lazy" decoding="async">{% endif %}
+        <span class="home-category-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.6"/></svg></span>
+      </span>
+      <span class="home-category-name">{{ category.name }}</span>
+    </a>
+    {% empty %}<p class="muted">Categories will appear here as the collection grows.</p>{% endfor %}
   </div>
 </section>
 
-<section class="menvi-section menvi-products-section" id="bestsellers">
-  <div class="menvi-section-heading"><div><p class="menvi-eyebrow">THE COMMUNITY FAVOURITES</p><h2>Best sellers.</h2></div><a class="menvi-arrow-link" href="{% url 'product_list' %}">Explore all <span>→</span></a></div>
-  <div class="product-grid menvi-product-grid">
-    {% for product in products %}
-    <article class="product-card" data-product-id="{{ product.id }}">
-      <a class="product-image" href="{% url 'product_detail' product.pk %}">
-        {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">{% else %}<img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&amp;fit=crop&amp;w=800&amp;q=85" alt="{{ product.name }}" loading="lazy">{% endif %}
-        <button class="wishlist-btn" type="button" aria-label="Add {{ product.name }} to wishlist">♡</button>
-        {% if product.badge %}<span class="product-badge">{{ product.badge }}</span>{% elif product.discount_percent > 0 %}<span class="product-badge discount-badge">{{ product.discount_percent }}% OFF</span>{% endif %}
-        {% if not product.is_in_stock %}<div class="out-of-stock-overlay">SOLD OUT</div>{% endif %}
-      </a>
-      <div class="product-info"><div class="product-cat-name">{{ product.category.name|default:"MENVI ESSENTIALS" }}</div><a class="product-name" href="{% url 'product_detail' product.pk %}">{{ product.name }}</a>
-        <div class="price-row"><strong>₹{{ product.price }}</strong>{% if product.original_price and product.original_price > product.price %}<del>₹{{ product.original_price }}</del><span class="discount">{{ product.discount_percent }}% OFF</span>{% endif %}</div>
-        <div class="quick-add-wrap"><div class="size-row" data-product-id="{{ product.id }}" aria-label="Select size"><button type="button" data-size="S" class="size-btn">S</button><button type="button" data-size="M" class="size-btn chosen">M</button><button type="button" data-size="L" class="size-btn">L</button><button type="button" data-size="XL" class="size-btn">XL</button><button type="button" data-size="XXL" class="size-btn">XXL</button></div>
-        {% if product.is_in_stock %}<button class="quick-cart-btn" onclick="quickAddToCart({{ product.id }}, this)" aria-label="Add {{ product.name }} to bag">+ ADD TO BAG</button>{% else %}<button class="quick-cart-btn disabled" disabled>SOLD OUT</button>{% endif %}</div>
-      </div>
-    </article>
-    {% empty %}<div class="empty-state"><p class="muted">New styles are on their way. Check back soon.</p></div>{% endfor %}
+<section class="menvi-section menvi-products-section home-featured-products home-reveal" id="best-sellers" aria-labelledby="homeFeaturedTitle">
+  <div class="menvi-section-heading">
+    <div><p class="menvi-eyebrow">{% if sales_based_featured %}MOST ORDERED{% else %}SELECTED FOR YOU{% endif %}</p><h2 id="homeFeaturedTitle">Best sellers.</h2></div>
+    <a class="menvi-arrow-link" href="{% url 'product_list' %}">View all styles <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="product-grid menvi-product-grid home-product-grid">
+    {% for product in products %}{% include 'store/partials/home_product_card.html' with product=product %}{% empty %}
+    <p class="muted">New styles are on their way. Check back soon.</p>{% endfor %}
   </div>
 </section>
 
-<section class="menvi-promo">
-  <div class="menvi-promo-image"><img src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&amp;fit=crop&amp;w=1400&amp;q=85" alt="Menvi streetwear collection" loading="lazy"></div>
+<section class="menvi-promo home-reveal">
+  <div class="menvi-promo-image"><img src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&amp;fit=crop&amp;w=1400&amp;q=85" alt="MENVI streetwear collection editorial" width="1400" height="1120" loading="lazy" decoding="async"></div>
   <div class="menvi-promo-copy"><p class="menvi-eyebrow">THE MENVI POINT OF VIEW</p><h2>Good clothes.<br>Better <em>energy.</em></h2><p>Personal style should feel like your own. Start with the fit you love, find the pieces that feel right, and make them yours.</p><a class="menvi-button" href="{% url 'product_list' %}">Find your next favourite <span>→</span></a></div>
 </section>
 
-<section class="menvi-section menvi-products-section menvi-arrivals" id="new-arrivals">
-  <div class="menvi-section-heading"><div><p class="menvi-eyebrow">JUST LANDED</p><h2>New arrivals.</h2></div><a class="menvi-arrow-link" href="{% url 'product_list' %}?sort=newest">See what’s new <span>→</span></a></div>
-  <div class="product-grid menvi-product-grid">
-    {% for product in new_arrivals %}
-    <article class="product-card" data-product-id="{{ product.id }}"><a class="product-image" href="{% url 'product_detail' product.pk %}">{% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">{% else %}<img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&amp;fit=crop&amp;w=800&amp;q=85" alt="{{ product.name }}" loading="lazy">{% endif %}{% if product.badge %}<span class="product-badge">{{ product.badge }}</span>{% endif %}</a><div class="product-info"><div class="product-cat-name">{{ product.category.name|default:"MENVI ESSENTIALS" }}</div><a class="product-name" href="{% url 'product_detail' product.pk %}">{{ product.name }}</a><div class="price-row"><strong>₹{{ product.price }}</strong>{% if product.original_price and product.original_price > product.price %}<del>₹{{ product.original_price }}</del>{% endif %}</div></div></article>
-    {% empty %}<p class="muted">New arrivals are coming soon.</p>{% endfor %}
+{% if customer_reviews %}
+<section class="menvi-section menvi-reviews home-reveal" aria-labelledby="customerReviewsTitle">
+  <div class="menvi-section-heading"><div><p class="menvi-eyebrow">VERIFIED CUSTOMER REVIEWS</p><h2 id="customerReviewsTitle">Worn. Loved. Reviewed.</h2></div></div>
+  <div class="home-reviews-carousel" data-review-carousel tabindex="0" role="region" aria-roledescription="carousel" aria-label="Approved customer reviews">
+    <div class="home-review-track" data-review-track>
+      {% for review in customer_reviews %}
+      <article class="menvi-review home-review-slide" data-review-slide role="group" aria-roledescription="slide" aria-label="Review {{ forloop.counter }} of {{ customer_reviews|length }}">
+        <div class="menvi-review-meta"><span>Verified purchase</span><span aria-label="{{ review.rating }} out of 5 stars">{{ review.rating }} / 5</span></div>
+        <h3>{{ review.title }}</h3>
+        <blockquote>{{ review.body }}</blockquote>
+        <a href="{{ review.product.get_absolute_url }}">{{ review.product.name }} <span aria-hidden="true">→</span></a>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+  {% if customer_reviews|length > 1 %}
+  <div class="home-review-controls">
+    <button type="button" data-review-prev aria-label="Previous customer review"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12H5m6 6-6-6 6-6" stroke="currentColor" stroke-width="1.6"/></svg></button>
+    <span data-review-position aria-live="polite">1 / {{ customer_reviews|length }}</span>
+    <button type="button" data-review-next aria-label="Next customer review"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.6"/></svg></button>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if new_arrivals %}
+<section class="menvi-section menvi-products-section menvi-arrivals home-reveal" id="new-arrivals" aria-labelledby="homeArrivalsTitle">
+  <div class="menvi-section-heading"><div><p class="menvi-eyebrow">JUST LANDED</p><h2 id="homeArrivalsTitle">New arrivals.</h2></div><a class="menvi-arrow-link" href="{% url 'product_list' %}?sort=newest">See what’s new <span aria-hidden="true">→</span></a></div>
+  <div class="product-grid menvi-product-grid home-product-grid">
+    {% for product in new_arrivals %}{% include 'store/partials/home_product_card.html' with product=product %}{% endfor %}
   </div>
 </section>
+{% endif %}
+
+<section class="menvi-section home-recently-viewed" id="recentlyViewed" aria-labelledby="recentlyViewedTitle" data-endpoint="{% url 'home_recently_viewed' %}" hidden>
+  <div class="menvi-section-heading"><div><p class="menvi-eyebrow">YOUR RECENT PICKS</p><h2 id="recentlyViewedTitle">Recently viewed.</h2></div></div>
+  <div class="home-recent-grid" id="recentlyViewedGrid"></div>
+</section>
+
+<dialog class="home-quick-view" id="homeQuickView" aria-labelledby="quickViewTitle">
+  <div class="home-quick-view-head"><span class="menvi-eyebrow">QUICK VIEW</span><button class="home-quick-view-close" type="button" data-quick-view-close aria-label="Close quick view"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.7"/></svg></button></div>
+  <div class="home-quick-view-content">
+    <div class="home-quick-view-image-wrap"><img id="quickViewImage" src="" alt="" width="900" height="1200"></div>
+    <div class="home-quick-view-copy">
+      <p class="product-cat-name" id="quickViewCategory"></p>
+      <h2 id="quickViewTitle"></h2>
+      <p class="home-quick-view-price" id="quickViewPrice"></p>
+      <p class="home-quick-view-description" id="quickViewDescription"></p>
+      <div class="home-quick-view-sizes" id="quickViewSizes" role="group" aria-label="Choose a size"></div>
+      <div class="home-quick-view-colors" id="quickViewColors" role="group" aria-label="Choose a colour"></div>
+      <p class="home-quick-view-error" id="quickViewError" role="status" aria-live="polite"></p>
+      <button class="quick-cart-btn" id="quickViewAdd" type="button" disabled>Add to bag</button>
+      <a class="home-quick-view-details" id="quickViewDetails" href="#">View full details <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</dialog>
 {% endblock %}

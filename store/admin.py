@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Category, Product, ProductSizeStock, Offer, Order, OrderItem
+from .models import Category, Product, ProductReview, NewsletterSubscriber, ProductSizeStock, Offer, Order, OrderItem
 
 
 class ProductSizeStockInline(admin.TabularInline):
@@ -40,3 +40,19 @@ class OrderAdmin(admin.ModelAdmin):
     list_filter = ['order_status', 'payment_status', 'payment_method']
     search_fields = ['order_id', 'full_name', 'email', 'phone']
     inlines = [OrderItemInline]
+
+
+@admin.register(ProductReview)
+class ProductReviewAdmin(admin.ModelAdmin):
+    list_display = ['product', 'user', 'rating', 'approved', 'created_at']
+    list_filter = ['approved', 'rating', 'created_at']
+    search_fields = ['product__name', 'user__username', 'title', 'body']
+    readonly_fields = ['product', 'user', 'order', 'rating', 'title', 'body', 'created_at']
+
+
+@admin.register(NewsletterSubscriber)
+class NewsletterSubscriberAdmin(admin.ModelAdmin):
+    list_display = ['email', 'active', 'consented_at']
+    list_filter = ['active', 'consented_at']
+    search_fields = ['email']
+    readonly_fields = ['email', 'consented_at']

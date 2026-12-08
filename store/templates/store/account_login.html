@@ -1,54 +1,123 @@
 {% extends 'store/base.html' %}
-{% load static %}
 
-{% block title %}Customer Sign In | MENVI FASHIONS{% endblock %}
+{% block title %}{% if step == 'email' %}Email Sign In{% else %}Mobile Sign In{% endif %} | MENVI FASHIONS{% endblock %}
 
 {% block content %}
-<div class="auth-page-container">
-  <div class="auth-box-editorial">
-    <div class="auth-header">
-      <p class="auth-kicker">COLLECTIVE PORTAL</p>
-      <h1>Customer Sign In</h1>
-      <p>Access your saved delivery address, drop notifications, and order history.</p>
-    </div>
-
-    <form method="POST" action="{% url 'customer_login' %}" class="account-form">
-      {% csrf_token %}
-      <input type="hidden" name="next" value="{{ next }}">
-
-      {% if form.non_field_errors %}
-        <div class="alert-box alert-error" style="margin-bottom: 16px;">
-          {{ form.non_field_errors|striptags }}
+<div class="auth-page-container customer-auth-page">
+  <section class="auth-box-editorial customer-auth-box" aria-labelledby="customerAuthTitle">
+    {% if step == 'phone' %}
+      <header class="auth-header">
+        <p class="auth-kicker">MENVI CUSTOMER ACCESS</p>
+        <h1 id="customerAuthTitle">Sign in with your mobile</h1>
+        <p>We’ll send a one-time code to your WhatsApp number. New here? We’ll help set up your account after verification.</p>
+      </header>
+      <form method="post" action="{% url 'customer_login' %}" class="account-form" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <input type="hidden" name="mode" value="phone">
+        <input type="hidden" name="action" value="request_otp">
+        {% if phone_form.non_field_errors %}<div class="customer-auth-error" role="alert" aria-live="assertive">{{ phone_form.non_field_errors|striptags }}</div>{% endif %}
+        <label for="{{ phone_form.phone.id_for_label }}">Mobile number</label>
+        <div class="phone-number-control">
+          <span class="phone-prefix" aria-hidden="true">+91</span>
+          {{ phone_form.phone }}
         </div>
-      {% endif %}
-
-      <div>
-        <label for="id_username">USERNAME</label>
-        {{ form.username }}
-        {% if form.username.errors %}
-          <small style="color:var(--status-red); font-size:11px; display:block; margin-top:-10px; margin-bottom:12px;">{{ form.username.errors|striptags }}</small>
-        {% endif %}
+        <small class="customer-auth-help" id="phoneLoginHelp">Enter 10 digits. Indian mobile numbers start with 6, 7, 8 or 9.</small>
+        {% if phone_form.phone.errors %}<small class="field-error customer-field-error" role="alert" aria-live="polite">{{ phone_form.phone.errors|striptags }}</small>{% endif %}
+        <button type="submit" class="account-submit customer-auth-submit">Send WhatsApp OTP <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="auth-footer-link customer-auth-switch"><a href="{% url 'customer_login' %}?mode=email{% if next %}&amp;next={{ next|urlencode }}{% endif %}">Use email instead</a></p>
+    {% elif step == 'otp' %}
+      <header class="auth-header">
+        <p class="auth-kicker">ONE-TIME VERIFICATION</p>
+        <h1 id="customerAuthTitle">Enter your code</h1>
+        <p>Enter the 6-digit WhatsApp code sent to <strong>{{ masked_phone }}</strong>.</p>
+      </header>
+      {% if debug_login_otp %}<p class="customer-auth-help" role="status" aria-live="polite"><strong>DEBUG only:</strong> local WhatsApp testing code <strong>{{ debug_login_otp }}</strong></p>{% endif %}
+      {% if otp_locked %}<p class="customer-auth-error" role="alert" aria-live="assertive">This code has reached its attempt limit. Request a new code to continue.</p>{% endif %}
+      <form method="post" action="{% url 'customer_login' %}" class="account-form otp-login-form" data-otp-form>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <input type="hidden" name="mode" value="phone">
+        <input type="hidden" name="action" value="verify_otp">
+        <input type="hidden" name="otp_code" id="otpCodeValue" value="">
+        {% if otp_form.non_field_errors %}<div class="customer-auth-error" role="alert" aria-live="assertive">{{ otp_form.non_field_errors|striptags }}</div>{% endif %}
+        <label id="otpLabel">6-digit verification code</label>
+        <div class="otp-digit-group" data-otp-inputs role="group" aria-labelledby="otpLabel" aria-describedby="otpHelp">
+          {% for digit in '123456' %}<input class="otp-digit-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" aria-label="Digit {{ forloop.counter }} of 6" {% if forloop.first %}autocomplete="one-time-code"{% else %}autocomplete="off"{% endif %} required>{% endfor %}
+        </div>
+        <small class="customer-auth-help" id="otpHelp">You can paste the full code into any box.</small>
+        {% if otp_form.otp_code.errors %}<small class="field-error customer-field-error" role="alert" aria-live="polite">{{ otp_form.otp_code.errors|striptags }}</small>{% endif %}
+        <button type="submit" class="account-submit customer-auth-submit" {% if otp_locked %}disabled{% endif %}>Verify &amp; continue <span aria-hidden="true">→</span></button>
+      </form>
+      <div class="otp-login-actions">
+        <form method="post" action="{% url 'customer_login' %}" data-resend-form data-resend-wait="{{ resend_wait }}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next }}">
+          <input type="hidden" name="mode" value="phone">
+          <input type="hidden" name="action" value="resend_otp">
+          <button type="submit" class="otp-secondary-button" data-resend-button {% if resend_wait %}disabled{% endif %}>Resend code</button>
+          <span class="otp-resend-timer" data-resend-timer aria-live="polite">{% if resend_wait %}Resend available in {{ resend_wait }} seconds.{% else %}You can request a new code now.{% endif %}</span>
+        </form>
+        <form method="post" action="{% url 'customer_login' %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next }}">
+          <input type="hidden" name="mode" value="phone">
+          <input type="hidden" name="action" value="change_number">
+          <button type="submit" class="otp-secondary-button">Change number</button>
+        </form>
       </div>
+    {% elif step == 'profile' %}
+      <header class="auth-header">
+        <p class="auth-kicker">PHONE VERIFIED</p>
+        <h1 id="customerAuthTitle">Set up your account</h1>
+        <p>Add your name to finish. Email is optional. Verified mobile: <strong>{{ masked_phone }}</strong>.</p>
+      </header>
+      <form method="post" action="{% url 'customer_login' %}" class="account-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <input type="hidden" name="mode" value="profile">
+        <input type="hidden" name="action" value="complete_profile">
+        {% if setup_form.non_field_errors %}<div class="customer-auth-error" role="alert" aria-live="assertive">{{ setup_form.non_field_errors|striptags }}</div>{% endif %}
+        <label for="{{ setup_form.name.id_for_label }}">Your name</label>
+        {{ setup_form.name }}
+        {% if setup_form.name.errors %}<small class="field-error customer-field-error" role="alert" aria-live="polite">{{ setup_form.name.errors|striptags }}</small>{% endif %}
+        <label for="{{ setup_form.email.id_for_label }}">Email address <span class="customer-auth-help-inline">(optional)</span></label>
+        {{ setup_form.email }}
+        {% if setup_form.email.errors %}<small class="field-error customer-field-error" role="alert" aria-live="polite">{{ setup_form.email.errors|striptags }}</small>{% endif %}
+        <button type="submit" class="account-submit customer-auth-submit">Create account <span aria-hidden="true">→</span></button>
+      </form>
+      <form method="post" action="{% url 'customer_login' %}" class="otp-change-number-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <input type="hidden" name="mode" value="phone">
+        <input type="hidden" name="action" value="change_number">
+        <button type="submit" class="otp-secondary-button">Change number</button>
+      </form>
+    {% else %}
+      <header class="auth-header">
+        <p class="auth-kicker">EXISTING CUSTOMER ACCESS</p>
+        <h1 id="customerAuthTitle">Sign in with email</h1>
+        <p>Use the email address or username and password already linked to your account.</p>
+      </header>
+      <form method="post" action="{% url 'customer_login' %}" class="account-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <input type="hidden" name="mode" value="email">
+        <input type="hidden" name="action" value="email_login">
+        {% if email_form.non_field_errors %}<div class="customer-auth-error" role="alert" aria-live="assertive">{{ email_form.non_field_errors|striptags }}</div>{% endif %}
+        <label for="{{ email_form.username.id_for_label }}">Email or username</label>
+        {{ email_form.username }}
+        {% if email_form.username.errors %}<small class="field-error customer-field-error" role="alert" aria-live="polite">{{ email_form.username.errors|striptags }}</small>{% endif %}
+        <label for="{{ email_form.password.id_for_label }}">Password</label>
+        {{ email_form.password }}
+        {% if email_form.password.errors %}<small class="field-error customer-field-error" role="alert" aria-live="polite">{{ email_form.password.errors|striptags }}</small>{% endif %}
+        <button type="submit" class="account-submit customer-auth-submit">Sign in <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="auth-footer-link customer-auth-switch"><a href="{% url 'customer_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Use mobile number instead</a></p>
+    {% endif %}
 
-      <div>
-        <label for="id_password">PASSWORD</label>
-        {{ form.password }}
-        {% if form.password.errors %}
-          <small style="color:var(--status-red); font-size:11px; display:block; margin-top:-10px; margin-bottom:12px;">{{ form.password.errors|striptags }}</small>
-        {% endif %}
-      </div>
-
-      <button type="submit" class="account-submit">
-        SIGN IN TO ACCOUNT <span>→</span>
-      </button>
-    </form>
-
-    <div class="auth-footer-link">
-      <p>New customer? <a href="{% url 'customer_register' %}">Create an account</a></p>
-      <p style="margin-top:12px; font-size:11px; color:var(--text-tertiary);">
-        Store staff &amp; administrators: <a href="{% url 'manage_login' %}" style="color:var(--accent-ochre);">Staff Control Center ↗</a>
-      </p>
-    </div>
-  </div>
+    <p class="auth-footer-link customer-staff-link">Store staff? <a href="{% url 'manage_login' %}">Staff sign in</a></p>
+  </section>
 </div>
 {% endblock %}

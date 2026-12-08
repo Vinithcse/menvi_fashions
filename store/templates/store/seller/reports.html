@@ -1,0 +1,24 @@
+{% extends 'store/seller/base.html' %}{% load seller_tags %}
+{% block title %}{{ report_title }} | MENVI Seller Hub{% endblock %}
+{% block content %}
+<div class="seller-page-head"><div><p class="seller-eyebrow">MENVI FASHIONS / REPORTING</p><h1>{{ report_title }}</h1></div></div>
+<section class="seller-panel">
+  <form class="seller-report-filters" method="get">
+    <label>Report<select name="report">{% for key,label in report_options %}<option value="{{ key }}" {% if report == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label>From<input type="date" name="start" value="{{ start|date:'Y-m-d' }}"></label>
+    <label>To<input type="date" name="end" value="{{ end|date:'Y-m-d' }}"></label>
+    <button class="seller-button">Apply</button>
+  </form>
+  <div class="seller-report-exports" aria-label="Export report">
+    <a class="seller-button seller-button-secondary" href="?{{ queryless }}&amp;format=csv">Download CSV</a>
+    <a class="seller-button seller-button-secondary" href="?{{ queryless }}&amp;format=xlsx">Download Excel</a>
+    <a class="seller-button seller-button-secondary" href="?{{ queryless }}&amp;format=pdf">Download PDF</a>
+  </div>
+  {% if gateway_amount_note %}<p class="seller-report-note">Gateway amount verification is unavailable because this project stores gateway transaction IDs and webhook event IDs, but no persisted gateway-paid amount. “Stored order total mismatch” checks the order’s own saved total against its saved subtotal, discount, and shipping.</p>{% endif %}
+  {% if display_capped %}<p class="seller-report-note">The page shows the first 5,000 rows. Exports include the full filtered result.</p>{% endif %}
+  <div class="seller-report-table-wrap"><table class="seller-report-table"><thead><tr>{% for column in columns %}<th scope="col">{{ column|capfirst|cut:'_' }}</th>{% endfor %}</tr></thead><tbody>
+    {% for row in rows %}<tr>{% for column in columns %}<td>{{ row|get_item:column|default:'—' }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ columns|length }}">No report rows for this date range.</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% if rows.has_other_pages %}<nav class="seller-pagination" aria-label="Report pages">{% if rows.has_previous %}<a href="?{{ queryless }}&amp;page={{ rows.previous_page_number }}">Previous</a>{% endif %}<span>Page {{ rows.number }} of {{ rows.paginator.num_pages }}</span>{% if rows.has_next %}<a href="?{{ queryless }}&amp;page={{ rows.next_page_number }}">Next</a>{% endif %}</nav>{% endif %}
+</section>
+{% endblock %}

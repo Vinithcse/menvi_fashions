@@ -1,0 +1,14 @@
+FROM postgres:18-alpine
+
+RUN apk add --no-cache python3 py3-pip \
+    && python3 -m venv /opt/backup-venv \
+    && /opt/backup-venv/bin/pip install --no-cache-dir boto3==1.43.125 'psycopg[binary]==3.3.8'
+
+ENV PATH="/opt/backup-venv/bin:${PATH}"
+WORKDIR /app
+COPY scripts/backup_all.py /app/scripts/backup_all.py
+COPY scripts/backup_postgres.py /app/scripts/backup_postgres.py
+COPY scripts/backup_media.py /app/scripts/backup_media.py
+COPY scripts/restore_postgres.py /app/scripts/restore_postgres.py
+
+CMD ["python", "/app/scripts/backup_all.py"]

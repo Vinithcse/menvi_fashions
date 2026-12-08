@@ -14,7 +14,7 @@
   <div class="success-card printable-invoice">
     <div class="editorial-heading-row" style="padding-top:0; border-bottom: 1px solid var(--border-hairline);">
       <div>
-        <span class="detail-collection-kicker">TAX INVOICE &amp; FULFILLMENT</span>
+        <span class="detail-collection-kicker">ORDER TRACKING</span>
         <h1 style="font-family:var(--font-editorial); font-size:36px; text-transform:uppercase; margin:0;">Order #{{ order.order_id }}</h1>
       </div>
       <div>
@@ -41,10 +41,13 @@
         </span>
       </div>
       <div class="meta-item">
-        <small>ESTIMATED DELIVERY</small>
-        <b>3–5 Business Days</b>
+        <small>DELIVERY ESTIMATE</small>
+        <b>Contact MENVI for an estimate</b>
       </div>
     </div>
+
+    {% if order.tracking_number or order.tracking_url or shipping %}<div class="order-tracking-box"><strong>Carrier tracking</strong>{% if shipping.courier_name %}<span>Courier: {{ shipping.courier_name }}</span>{% endif %}{% if shipping.awb_number %}<span>AWB: {{ shipping.awb_number }}</span>{% endif %}{% if shipping.expected_delivery_date %}<span>Expected delivery: {{ shipping.expected_delivery_date|date:'d M Y' }}</span>{% endif %}{% if shipping.tracking_url %}<a href="{{ shipping.tracking_url }}" target="_blank" rel="noopener noreferrer">Track shipment ↗</a>{% elif order.tracking_number %}<span>Tracking number: {{ order.tracking_number }}</span>{% endif %}{% if order.tracking_url %}<a href="{{ order.tracking_url }}" target="_blank" rel="noopener noreferrer">Carrier tracking ↗</a>{% endif %}</div>{% endif %}
+    {% if status_timeline %}<section class="order-status-timeline" aria-label="Order status timeline"><h2>Order updates</h2><ol>{% for event in status_timeline %}<li><strong>{{ event.get_to_status_display }}</strong> · {{ event.created_at|date:'d M Y, h:i A' }}</li>{% endfor %}</ol></section>{% endif %}
 
     <div class="order-details-layout">
       <!-- Shipping Address -->
@@ -109,6 +112,24 @@
         </div>
       </div>
     </div>
+
+    {% if order.user_id == user.pk and order.order_status == 'delivered' %}
+    <section id="return-request" class="no-print" style="margin-top:30px;padding:20px;border:1px solid var(--border-hairline);">
+      <h2>Return or exchange</h2>
+      {% for return_request in return_requests %}<p>{{ return_request.order_item.product_name }} · {{ return_request.get_request_type_display }} · {% if return_request.status == 'refund_initiated' %}Refund Pending{% else %}{{ return_request.get_status_display }}{% endif %}</p>{% endfor %}
+      <p>Requests are available within MENVI’s configured return window after delivery. An item photo is optional.</p>
+      <form method="post" enctype="multipart/form-data" action="{% url 'customer_return_request' order.order_id %}" class="review-form">
+        {% csrf_token %}
+        <label for="return-item">Item</label><select id="return-item" name="order_item_id" required>{% for item in order.items.all %}<option value="{{ item.pk }}">{{ item.product_name }} · {{ item.color }} · {{ item.size }} · Qty {{ item.quantity }}</option>{% endfor %}</select>
+        <label for="return-type">Request</label><select id="return-type" name="request_type" required><option value="return">Return</option><option value="exchange">Exchange</option></select>
+        <label for="exchange-size">Exchange size (if exchanging)</label><select id="exchange-size" name="exchange_size"><option value="">Select a size</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select>
+        <label for="exchange-color">Exchange colour (if exchanging)</label><select id="exchange-color" name="exchange_color"><option value="">Keep original colour</option>{% for color in exchange_colors %}<option value="{{ color }}">{{ color }}</option>{% endfor %}</select>
+        <label for="return-reason">Reason (at least 10 characters)</label><textarea id="return-reason" name="reason" minlength="10" maxlength="4000" required></textarea>
+        <label for="return-photo">Item photo (optional)</label><input id="return-photo" type="file" name="evidence_photo" accept="image/jpeg,image/png,image/webp">
+        <button class="btn-solid-dark">Submit request</button>
+      </form>
+    </section>
+    {% endif %}
 
     <!-- Actions -->
     <div class="success-actions no-print">

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% if documents|length == 1 %}Invoice {{ documents.0.invoice.invoice_number }}{% else %}MENVI invoices{% endif %}</title>
+  <style>
+    @page { size: A4; margin: 14mm 13mm 16mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #111; font: 10pt Arial, Helvetica, sans-serif; }
+    .print-page { position: relative; min-height: 265mm; page-break-after: always; break-after: page; }
+    .print-page:last-child { page-break-after: auto; break-after: auto; }
+    .head { display: flex; justify-content: space-between; border-bottom: 2px solid #111; padding-bottom: 10px; }
+    .brand { font: bold 21pt Georgia, serif; letter-spacing: .08em; }
+    .muted { color: #444; }
+    h1 { margin: 0; font-size: 19pt; text-transform: uppercase; letter-spacing: .06em; }
+    h2 { margin: 14px 0 6px; font-size: 10pt; text-transform: uppercase; letter-spacing: .06em; }
+    p { margin: 3px 0; line-height: 1.35; }
+    .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 14px 0; }
+    .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 6px 5px; border: 1px solid #777; text-align: left; vertical-align: top; }
+    th { background: #eee; color: #111; font-size: 8pt; text-transform: uppercase; }
+    .num { text-align: right; white-space: nowrap; }
+    .totals { width: 48%; margin: 12px 0 0 auto; }
+    .totals td { border: 0; padding: 4px; }
+    .grand td { border-top: 1.5px solid #111; font-weight: bold; font-size: 11pt; }
+    .note { margin-top: 12px; border: 1px solid #888; padding: 8px; }
+    .signature { display: flex; justify-content: space-between; align-items: end; margin-top: 34px; }
+    .sign-line { min-width: 190px; border-top: 1px solid #555; padding-top: 5px; text-align: center; }
+    .qr { width: 80px; height: 80px; object-fit: contain; }
+    .batch-report { page-break-after: always; border: 2px solid #111; padding: 18px; }
+    .toolbar { margin: 0 0 14px; }
+    @media print { .toolbar { display: none !important; } }
+  </style>
+</head>
+<body>
+{% if not bulk %}<div class="toolbar"><button type="button" onclick="window.print()">Print invoice</button></div>{% endif %}
+{% if bulk and skipped %}<section class="batch-report"><h1>Batch print report</h1><p>Included invoices: {{ documents|length }}</p><h2>Skipped orders</h2><ul>{% for row in skipped %}<li>{{ row.order_id }} — {{ row.reason }}</li>{% endfor %}</ul></section>{% endif %}
+{% for document in documents %}
+{% with invoice=document.invoice %}
+<article class="print-page">
+  <header class="head">
+    <div><div class="brand">MENVI FASHIONS</div><p>{{ invoice.seller_snapshot.legal_name }}</p><p class="muted">{{ invoice.seller_snapshot.address|linebreaksbr }}</p><p>GSTIN: {{ invoice.seller_snapshot.gstin }} · PAN: {{ invoice.seller_snapshot.pan }}</p></div>
+    <div><h1>Tax Invoice</h1><p><strong>{{ invoice.invoice_number }}</strong></p><p>Date: {{ invoice.invoice_date|date:'d M Y' }}</p></div>
+  </header>
+  <div class="meta">
+    <p><strong>Order ID:</strong> {{ invoice.order_snapshot.order_id }}</p>
+    <p><strong>Order date:</strong> {{ invoice.order_snapshot.order_date|slice:':10' }}</p>
+    <p><strong>Place of supply:</strong> {{ invoice.place_of_supply }}</p>
+    <p><strong>Payment:</strong> {{ invoice.order_snapshot.payment_method }} · {{ invoice.order_snapshot.payment_status }}</p>
+  </div>
+  <section class="parties">
+    <div><h2>Bill to</h2><p><strong>{{ invoice.customer_snapshot.name }}</strong></p><p>{{ invoice.customer_snapshot.billing_address|linebreaksbr }}</p><p>{{ invoice.customer_snapshot.city }}, {{ invoice.customer_snapshot.state }} {{ invoice.customer_snapshot.pincode }}</p><p>{{ invoice.customer_snapshot.phone }}{% if invoice.customer_snapshot.email %} · {{ invoice.customer_snapshot.email }}{% endif %}</p></div>
+    <div><h2>Ship to</h2><p><strong>{{ invoice.customer_snapshot.name }}</strong></p><p>{{ invoice.customer_snapshot.shipping_address|linebreaksbr }}</p>{% if invoice.customer_snapshot.landmark %}<p>{{ invoice.customer_snapshot.landmark }}</p>{% endif %}<p>{{ invoice.customer_snapshot.city }}, {{ invoice.customer_snapshot.state }} {{ invoice.customer_snapshot.pincode }}</p></div>
+  </section>
+  <table><thead><tr><th>Product / SKU</th><th>Size / Colour</th><th>HSN</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Discount</th><th class="num">Taxable value</th></tr></thead>
+    <tbody>{% for item in invoice.items.all %}<tr><td>{{ item.product_name }}<br><span class="muted">{{ item.sku|default:'—' }}</span></td><td>{{ item.size }} / {{ item.color }}</td><td>{{ item.hsn_code }}</td><td class="num">{{ item.quantity }}</td><td class="num">₹{{ item.unit_price|floatformat:2 }}</td><td class="num">₹{{ item.discount_amount|floatformat:2 }}</td><td class="num">₹{{ item.taxable_value|floatformat:2 }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <h2>Tax summary</h2>
+  <table><thead><tr><th>Taxable value</th><th>GST rate</th><th>CGST</th><th>SGST</th><th>IGST</th></tr></thead><tbody>
+    <tr><td class="num">₹{{ invoice.taxable_value|floatformat:2 }}</td><td>{% for item in invoice.items.all %}{{ item.gst_rate|floatformat:2 }}%{% if not forloop.last %}, {% endif %}{% endfor %}</td><td class="num">₹{{ invoice.cgst_amount|floatformat:2 }}</td><td class="num">₹{{ invoice.sgst_amount|floatformat:2 }}</td><td class="num">₹{{ invoice.igst_amount|floatformat:2 }}</td></tr>
+  </tbody></table>
+  <table class="totals"><tbody>
+    <tr><td>Items (GST inclusive)</td><td class="num">₹{{ invoice.order_snapshot.goods_gross_amount }}</td></tr>
+    <tr><td>Shipping (GST inclusive)</td><td class="num">₹{{ invoice.shipping_amount|floatformat:2 }}</td></tr>
+    <tr><td>Coupon discount</td><td class="num">− ₹{{ invoice.discount_amount|floatformat:2 }}</td></tr>
+    <tr><td>CGST + SGST</td><td class="num">₹{{ invoice.cgst_amount|add:invoice.sgst_amount|floatformat:2 }}</td></tr>
+    <tr><td>IGST</td><td class="num">₹{{ invoice.igst_amount|floatformat:2 }}</td></tr>
+    <tr class="grand"><td>Grand total</td><td class="num">₹{{ invoice.grand_total|floatformat:2 }}</td></tr>
+  </tbody></table>
+  <p><strong>Amount in words:</strong> {{ amount_words }}</p>
+  <div class="note"><strong>Tax treatment:</strong> {{ invoice.order_snapshot.gst_pricing }} {{ invoice.order_snapshot.shipping.tax_treatment }}</div>
+  <div class="signature"><div>{% if document.tracking_qr %}<img class="qr" src="{{ document.tracking_qr }}" alt="Order tracking QR code">{% endif %}<p class="muted">This is a computer-generated invoice.</p><p>Terms: {{ invoice.seller_snapshot.invoice_terms|linebreaksbr }}</p></div><div class="sign-line">Authorised signatory</div></div>
+</article>
+{% endwith %}
+{% empty %}<section class="batch-report"><h1>No eligible invoices</h1><p>No selected order had a confirmed payment and an available invoice.</p>{% if skipped %}<ul>{% for row in skipped %}<li>{{ row.order_id }} — {{ row.reason }}</li>{% endfor %}</ul>{% endif %}</section>{% endfor %}
+</body></html>

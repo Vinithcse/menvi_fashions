@@ -1,0 +1,3 @@
+{% extends 'store/seller/base.html' %}
+{% block title %}Business settings | MENVI FASHIONS{% endblock %}
+{% block content %}<div class="seller-page-head"><div><p class="seller-eyebrow">OWNER SETTINGS</p><h1>Business and delivery settings</h1><p>Invoice details are frozen into each invoice. Delivery settings control PIN estimates and shipping display.</p></div></div><section class="seller-panel seller-settings-panel"><p>Enter verified legal and tax details. Delivery estimates default to the supplied 3–4 day range. PIN checks show COD as unavailable; checkout payment options remain unchanged.</p><form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Save business settings</button></form></section>{% endblock %}

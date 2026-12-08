@@ -4,27 +4,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#111111">
-  <meta name="description" content="Premium men's streetwear by MENVI FASHIONS. Discover heavyweight oversized and regular fit tees, new arrivals, and considered everyday essentials.">
+  <meta name="theme-color" content="#0B0B0B">
+  <meta name="description" content="{% block meta_description %}Men's clothing by MENVI Fashions. Explore T-shirts, oversized fits and hoodies.{% endblock %}">
+  <link rel="canonical" href="{{ canonical_url }}">
   <title>{% block title %}MENVI FASHIONS | Premium Men's Streetwear{% endblock %}</title>
-  
-  <!-- Modern Editorial & Grotesque Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Oswald:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,400;1,600&display=swap" rel="stylesheet">
-  
-  <link rel="stylesheet" href="{% static 'store/css/store.css' %}">
+  <link rel="stylesheet" href="{% static 'store/css/store.css' %}?v=20261201-color-image">
   {% block extra_head %}{% endblock %}
 </head>
-<body>
+<body class="{% if request.resolver_match.url_name == 'home' %}home-storefront{% endif %}">
+
+  <a class="skip-link" href="#main">Skip to content</a>
 
   <!-- Brand and shipping announcement -->
-  <div class="announcement-bar">
+  <div class="announcement-bar"{% if request.resolver_match.url_name == 'home' %} id="homeAnnouncement"{% endif %}>
     <div class="announcement-left">
-      <span>FREE SHIPPING ON ORDERS ABOVE ₹999</span>
+      {% if request.resolver_match.url_name == 'home' %}
+      <div class="home-announcement-rotator" aria-live="polite">
+        <span class="home-announcement-message">FREE SHIPPING ON ORDERS ABOVE ₹{{ free_shipping_threshold }}</span>
+        {% for offer in active_offers %}<span class="home-announcement-message" hidden>{{ offer.title }} · USE {{ offer.code }}</span>{% endfor %}
+      </div>
+      {% else %}
+      <span>FREE SHIPPING ON ORDERS ABOVE ₹{{ free_shipping_threshold }}</span>
       <i></i>
-      <span>PREMIUM MEN'S STREETWEAR · PROUDLY MADE IN INDIA</span>
+      <span>MEN'S STREETWEAR · THE MENVI COLLECTION</span>
+      {% endif %}
     </div>
+    {% if request.resolver_match.url_name == 'home' %}
+    <button class="home-announcement-close" type="button" aria-label="Close announcement">×</button>
+    {% endif %}
     {% if user.is_authenticated %}
     <div class="announcement-right">
       {% if user.is_staff %}
@@ -33,9 +40,9 @@
         </a>
       {% endif %}
       <a href="{% url 'account' %}" class="user-greeting">
-        My Account ({{ user.first_name|default:user.username }})
+        My Account ({{ user.first_name|default:"Customer" }})
       </a>
-      <a href="{% url 'customer_logout' %}">Sign Out</a>
+      <form method="post" action="{% url 'customer_logout' %}">{% csrf_token %}<button type="submit" class="announcement-logout">Sign out</button></form>
     </div>
     {% endif %}
   </div>
@@ -56,16 +63,16 @@
     <nav class="main-nav" id="mainNav" aria-label="Main Navigation">
       <a href="{% url 'home' %}">Home</a>
       <a href="{% url 'product_list' %}">Shop Men</a>
-      <a href="{% url 'product_list' %}?category=oversized">Oversized T-Shirts</a>
-      <a href="{% url 'product_list' %}?category=t-shirts">Regular Fit T-Shirts</a>
+          <a href="{% url 'category_products' 'oversized' %}">Oversized T-Shirts</a>
+          <a href="{% url 'category_products' 't-shirts' %}">Regular Fit T-Shirts</a>
       <a href="{% url 'product_list' %}?sort=newest">New Arrivals</a>
-      <a href="{% url 'home' %}#contact">Contact Us</a>
+      <a href="{% url 'information_page' 'contact' %}">Contact</a>
     </nav>
 
     <!-- Header Actions (Search, Customer Account, Bag) -->
     <div class="header-actions">
       <!-- Search Trigger -->
-      <button class="header-action-btn" id="searchTriggerBtn" type="button" aria-label="Open search drawer">
+      <button class="header-action-btn" id="searchTriggerBtn" type="button" aria-label="Open search drawer" aria-controls="searchDrawer" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
         <span class="desktop-only-text">Search</span>
       </button>
@@ -83,26 +90,32 @@
         </a>
       {% endif %}
 
+      <a class="header-action-btn wishlist-link" href="{% url 'wishlist' %}" aria-label="View wishlist">
+        <span aria-hidden="true">♡</span><span class="desktop-only-text">Wishlist</span>
+        <span class="cart-count wishlist-count"{% if not wishlist_item_count %} hidden{% endif %}>{{ wishlist_item_count }}</span>
+      </a>
+
       <!-- Shopping Bag -->
-      <a class="header-action-btn cart-link" href="{% url 'cart_detail' %}" aria-label="View shopping bag">
+      <a class="header-action-btn cart-link" href="{% url 'cart_detail' %}" aria-label="View shopping bag"{% if request.resolver_match.url_name == 'home' %} data-home-cart-open{% endif %}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
         <span class="desktop-only-text">Bag</span>
-        <span class="cart-count" id="headerCartCount">{{ cart_item_count|default:"0" }}</span>
+        <span class="cart-count" id="headerCartCount"{% if not cart_item_count %} hidden{% endif %}>{{ cart_item_count|default:"0" }}</span>
       </a>
     </div>
   </header>
 
   <!-- Editorial Instant Search Drawer -->
-  <div class="search-drawer" id="searchDrawer" role="dialog" aria-modal="true" aria-label="Search clothing catalog">
+  <div class="search-drawer" id="searchDrawer" role="dialog" aria-modal="true" aria-label="Search clothing catalog" aria-hidden="true">
     <div class="search-drawer-inner">
       <div class="search-header-row">
-        <span class="search-eyebrow">Search Catalog // Archive 04</span>
+        <span class="search-eyebrow">Search products</span>
         <button class="search-close-btn" id="searchCloseBtn" type="button" aria-label="Close search drawer">✕</button>
       </div>
       <form class="search-form-editorial" action="{% url 'product_list' %}" method="GET">
-        <input type="search" name="q" id="searchDrawerInput" placeholder="Search men's streetwear…" autocomplete="off">
+        <input type="search" name="q" id="searchDrawerInput" placeholder="Search men's streetwear…" autocomplete="off" aria-controls="searchSuggestions" aria-autocomplete="list" data-suggest-url="{% url 'search_suggestions' %}">
         <button type="submit">Search</button>
       </form>
+      <div class="search-suggestions" id="searchSuggestions" aria-live="polite"></div>
       <div class="search-suggestions-row">
         <span>Explore:</span>
         <a href="{% url 'product_list' %}?category=oversized" class="search-tag-chip">Oversized Tees</a>
@@ -126,10 +139,10 @@
     <nav class="mobile-drawer-nav">
       <a href="{% url 'home' %}">Home</a>
       <a href="{% url 'product_list' %}">Shop Men</a>
-      <a href="{% url 'product_list' %}?category=oversized">Oversized T-Shirts</a>
-      <a href="{% url 'product_list' %}?category=t-shirts">Regular Fit T-Shirts</a>
+      <a href="{% url 'category_products' 'oversized' %}">Oversized T-Shirts</a>
+      <a href="{% url 'category_products' 't-shirts' %}">Regular Fit T-Shirts</a>
       <a href="{% url 'product_list' %}?sort=newest">New Arrivals</a>
-      <a href="{% url 'home' %}#contact">Contact Us</a>
+      <a href="{% url 'information_page' 'contact' %}">Contact</a>
     </nav>
 
     <!-- Mobile Account Section -->
@@ -137,10 +150,10 @@
       <div class="mobile-account-card">
         {% if user.is_authenticated %}
           <small>COLLECTIVE MEMBER</small>
-          <strong>{{ user.first_name|default:user.username }}</strong>
+          <strong>{{ user.first_name|default:"Customer" }}</strong>
           <div>
             <a href="{% url 'account' %}">Order History</a>
-            <a href="{% url 'customer_logout' %}">Sign Out</a>
+            <form method="post" action="{% url 'customer_logout' %}">{% csrf_token %}<button type="submit" class="drawer-logout">Sign out</button></form>
           </div>
           {% if user.is_staff %}
             <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #ddd;">
@@ -152,16 +165,41 @@
           <strong>Create your MENVI account</strong>
           <p style="font-size:12px; color:var(--text-secondary); margin:4px 0 12px;">Track past orders, save delivery details, and get early drop access.</p>
           <div>
-            <a href="{% url 'customer_login' %}" style="background:var(--accent-black); color:#fff; padding:6px 14px; text-decoration:none; border-radius:2px;">Sign In</a>
-            <a href="{% url 'customer_register' %}" style="padding:6px 10px;">Create Account</a>
+            <a href="{% url 'customer_login' %}" style="display:inline-flex; align-items:center; min-height:44px; background:var(--accent-black); color:#fff; padding:6px 14px; text-decoration:none; border-radius:2px;">Sign In</a>
+            <a href="{% url 'customer_login' %}" style="display:inline-flex; align-items:center; min-height:44px; padding:6px 10px;">Create Account</a>
           </div>
         {% endif %}
       </div>
       <div style="font-size:11px; color:var(--text-tertiary); text-transform:uppercase; letter-spacing:0.1em;">
-        Complimentary Express Shipping over ₹999
+        ₹{{ standard_shipping_fee }} delivery below ₹{{ free_shipping_threshold }} · Free above
       </div>
     </div>
   </aside>
+
+  {% if request.resolver_match.url_name == 'home' %}
+  <div class="home-cart-backdrop" id="homeCartBackdrop" aria-hidden="true"></div>
+  <aside class="home-mini-cart" id="homeMiniCart" role="dialog" aria-modal="true" aria-labelledby="homeMiniCartTitle" aria-hidden="true" inert data-initial-subtotal="{{ cart.get_subtotal }}" data-shipping-threshold="{{ free_shipping_threshold }}">
+    <div class="home-mini-cart-header">
+      <h2 id="homeMiniCartTitle">Your bag <span id="homeMiniCartCount">({{ cart_item_count }})</span></h2>
+      <button class="home-mini-cart-close" type="button" aria-label="Close shopping bag"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.7"/></svg></button>
+    </div>
+    <div class="home-mini-cart-items" id="homeMiniCartItems">
+      {% for item in cart %}
+      <article class="home-mini-cart-item" data-product-id="{{ item.product.id }}" data-size="{{ item.size }}" data-color="{{ item.color }}" data-quantity="{{ item.quantity }}">
+        <div class="home-mini-cart-image">{% if item.product.image %}<img src="{{ item.product.image.url }}" alt="" width="120" height="160" loading="lazy">{% endif %}</div>
+        <div class="home-mini-cart-item-copy"><strong>{{ item.product.name }}</strong><span>{{ item.color }} · Size {{ item.size }}</span><small>Qty {{ item.quantity }} · ₹{{ item.price }}</small></div>
+      </article>
+      {% empty %}<p class="home-mini-cart-empty" id="homeMiniCartEmpty">Your bag is empty.</p>{% endfor %}
+    </div>
+    <div class="home-mini-cart-summary">
+      <div class="home-shipping-progress-copy" id="homeShippingProgressCopy" aria-live="polite"></div>
+      <div class="home-shipping-progress" role="progressbar" aria-label="Progress to free shipping" aria-valuemin="0" aria-valuemax="{{ free_shipping_threshold }}" aria-valuenow="0"><span id="homeShippingProgressFill"></span></div>
+      <div class="home-mini-cart-subtotal"><span>Subtotal</span><strong id="homeMiniCartSubtotal">₹{{ cart.get_subtotal }}</strong></div>
+      <a class="home-mini-cart-view" href="{% url 'cart_detail' %}">View bag <span aria-hidden="true">→</span></a>
+    </div>
+  </aside>
+  <button class="home-back-to-top" id="homeBackToTop" type="button" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"/></svg></button>
+  {% endif %}
 
   <!-- Flash Messages -->
   {% if messages %}
@@ -176,7 +214,7 @@
   {% endif %}
 
   <!-- Page Content -->
-  <main>
+  <main id="main">
     {% block content %}{% endblock %}
   </main>
 
@@ -186,13 +224,16 @@
       <!-- Newsletter Banner -->
       <div class="footer-newsletter-row">
         <div>
-          <h3>Join The MENVI Syndicate</h3>
-          <p>Receive private drop notifications, archival discounts, and invitations to future studio sessions.</p>
+          <h3>MENVI email updates</h3>
+          <p>Join the MENVI email list for collection news.</p>
         </div>
-        <form class="newsletter-input-group" id="newsletterForm">
-          <input type="email" id="newsletterEmail" placeholder="Enter your email address" required>
+        <form class="newsletter-input-group" id="newsletterForm" method="post" action="{% url 'newsletter_subscribe' %}">
+          {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <label class="sr-only" for="newsletterEmail">Email address</label><input type="email" id="newsletterEmail" name="email" placeholder="Email address" autocomplete="email" required>
+          <label class="newsletter-consent"><input type="checkbox" name="consent" required> I agree to receive email updates.</label>
           <button type="submit">Join</button>
         </form>
+        {% if request.resolver_match.url_name == 'home' %}<p class="home-newsletter-status" id="newsletterStatus" role="status" aria-live="polite"></p>{% endif %}
       </div>
 
       <!-- Footer Columns -->
@@ -202,7 +243,7 @@
             <span class="brand-name" style="color:#fff; font-size:26px;">MENVI<span class="brand-crown">.</span></span>
             <span class="brand-sub" style="color:#aaa;">FASHIONS · MENSWEAR</span>
           </div>
-          <p>Considered men's streetwear. Elevated essentials, confident silhouettes, and quality made for everyday wear.</p>
+          <p>MENVI Fashions. Men's clothing for your everyday rotation.</p>
         </div>
 
         <div class="footer-col">
@@ -222,7 +263,7 @@
             <li><a href="{% url 'cart_detail' %}">View Shopping Bag</a></li>
             <li><a href="{% url 'checkout' %}">Instant Checkout</a></li>
             <li><a href="{% url 'customer_login' %}">Customer Sign In</a></li>
-            <li><a href="{% url 'customer_register' %}">Create Account</a></li>
+            <li><a href="{% url 'customer_login' %}">Create Account</a></li>
           </ul>
         </div>
 
@@ -233,12 +274,21 @@
               <li><a href="{% url 'manage_dashboard' %}" style="color:var(--accent-ochre);">⚙ Admin Dashboard</a></li>
               <li><a href="{% url 'manage_stock' %}">Stock &amp; Inventory</a></li>
               <li><a href="{% url 'manage_orders' %}">Fulfillment Orders</a></li>
-              <li><a href="{% url 'manage_logout' %}">Staff Logout</a></li>
+              <li><form method="post" action="{% url 'manage_logout' %}">{% csrf_token %}<button type="submit" class="footer-logout">Staff logout</button></form></li>
             {% else %}
               <li><a href="{% url 'manage_login' %}">Store Staff Login ↗</a></li>
             {% endif %}
-            <li><a href="https://instagram.com" target="_blank" rel="noopener noreferrer">Instagram ↗</a></li>
-            <li><a href="{% url 'product_list' %}">Fabric &amp; fit details</a></li>
+            {% if store_contact_phone %}<li><a href="tel:{{ store_contact_phone|cut:' ' }}">{{ store_contact_phone }}</a></li>{% endif %}
+            {% if store_contact_email %}<li><a href="mailto:{{ store_contact_email }}">{{ store_contact_email }}</a></li>{% endif %}
+            {% if store_business_address %}<li>{{ store_business_address }}</li>{% endif %}
+            <li><a href="{% url 'information_page' 'contact' %}">Contact</a></li>
+            <li><a href="{% url 'information_page' 'about' %}">About MENVI</a></li>
+            <li><a href="{% url 'information_page' 'faq' %}">FAQs</a></li>
+            <li><a href="{% url 'information_page' 'shipping' %}">Shipping</a></li>
+            <li><a href="{% url 'information_page' 'returns' %}">Returns &amp; exchanges</a></li>
+            <li><a href="{% url 'information_page' 'cancellation' %}">Cancellation</a></li>
+            <li><a href="{% url 'information_page' 'privacy' %}">Privacy</a></li>
+            <li><a href="{% url 'information_page' 'terms' %}">Terms</a></li>
           </ul>
         </div>
       </div>
@@ -247,7 +297,7 @@
       <div class="footer-bottom-row">
         <p>© {% now "Y" %} MENVI FASHIONS. All rights reserved.</p>
         <div>
-          <span>Crafted in India · Nationwide Express Dispatch</span>
+          <span>₹{{ standard_shipping_fee }} delivery under ₹{{ free_shipping_threshold }} · Free above</span>
         </div>
       </div>
     </div>

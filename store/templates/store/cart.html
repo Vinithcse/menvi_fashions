@@ -11,21 +11,18 @@
   </div>
 
   {% if cart|length > 0 %}
-    <!-- Free Shipping Progress -->
-    <div class="free-shipping-progress">
-      {% if free_shipping_remaining > 0 %}
-        <p style="margin:0; font-size:12px; font-weight:600;">
-          🚚 Add <b>₹{{ free_shipping_remaining }}</b> more of streetwear to unlock <b>COMPLIMENTARY EXPRESS SHIPPING</b> across India.
-        </p>
-        <div class="progress-track">
-          <div class="progress-fill" style="width: {% widthratio subtotal 999 100 %}%;"></div>
-        </div>
-      {% else %}
-        <p style="margin:0; color:var(--status-green); font-size:12px; font-weight:800;">
-          ✓ UNLOCKED: Complimentary Express Shipping Across India
-        </p>
-      {% endif %}
-    </div>
+    <div class="free-shipping-progress"><p style="margin:0; color:var(--status-green); font-size:12px; font-weight:800;">{% if delivery_options.free_delivery_all_pincodes %}✓ Free delivery to all valid Indian PIN codes{% else %}Delivery charges are calculated from the current order total{% endif %}</p></div>
+
+    <section class="delivery-check-card cart-delivery-check" aria-labelledby="cartDeliveryTitle">
+      <h2 id="cartDeliveryTitle">Check delivery to your PIN</h2>
+      <form method="post" action="{% url 'pincode_delivery_check' %}" class="delivery-check-form" data-pincode-check>
+        {% csrf_token %}
+        <label class="sr-only" for="cartDeliveryPincode">6-digit PIN code</label>
+        <input id="cartDeliveryPincode" name="pincode" type="text" inputmode="numeric" autocomplete="postal-code" pattern="[1-9][0-9]{5}" maxlength="6" value="{{ delivery_pincode }}" placeholder="Enter 6-digit PIN" required>
+        <button type="submit">Check</button>
+      </form>
+      <p class="delivery-check-result" data-pincode-result role="status" aria-live="polite">{% if delivery_pincode %}Estimated delivery in {{ delivery_options.delivery_days_min }}–{{ delivery_options.delivery_days_max }} days. {% if delivery_options.free_delivery_all_pincodes %}Delivery is free.{% else %}Delivery charges depend on the order total.{% endif %} COD unavailable.{% endif %}</p>
+    </section>
 
     <div class="cart-layout">
       <!-- Items Table -->
@@ -56,9 +53,10 @@
                       {% endif %}
                     </div>
                     <div>
-                      <a href="{% url 'product_detail' item.product.pk %}" style="font-weight:700; color:var(--text-primary); display:block; font-size:13px;">{{ item.product.name }}</a>
+                      <a href="{{ item.product.get_absolute_url }}" style="font-weight:700; color:var(--text-primary); display:block; font-size:13px;">{{ item.product.name }}</a>
                       <span style="font-size:10px; color:var(--text-tertiary); text-transform:uppercase; letter-spacing:0.1em;">{{ item.product.category.name|default:"STUDIO DROP" }}</span>
                       <span style="display:block;font-size:11px;color:var(--text-secondary);margin-top:4px;">{{ item.color }} · {{ item.size }}</span>
+                      {% if not item.is_available %}<span class="cart-unavailable-note">This size is no longer available.</span>{% endif %}
                     </div>
                   </div>
                 </td>
@@ -82,7 +80,7 @@
                       <input type="hidden" name="size" value="{{ item.size }}">
                       <input type="hidden" name="color" value="{{ item.color }}">
                       <input type="hidden" name="action" value="dec">
-                      <button type="submit" style="width:28px; height:28px; font-size:13px;">−</button>
+                      <button type="submit" aria-label="Decrease quantity of {{ item.product.name }}" style="width:28px; height:28px; font-size:13px;">−</button>
                     </form>
 
                     <span style="width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; font-weight:700; font-size:12px;">
@@ -95,7 +93,7 @@
                       <input type="hidden" name="size" value="{{ item.size }}">
                       <input type="hidden" name="color" value="{{ item.color }}">
                       <input type="hidden" name="action" value="inc">
-                      <button type="submit" style="width:28px; height:28px; font-size:13px;">+</button>
+                      <button type="submit" aria-label="Increase quantity of {{ item.product.name }}" style="width:28px; height:28px; font-size:13px;" {% if item.quantity >= item.available_stock %}disabled{% endif %}>+</button>
                     </form>
                   </div>
                 </td>
@@ -105,7 +103,7 @@
 
                 <!-- Remove -->
                 <td>
-                  <a href="{% url 'cart_remove' item.product.pk item.size %}?color={{ item.color|urlencode }}" style="color:var(--text-tertiary); font-size:14px;" title="Remove from bag">✕</a>
+                  <form action="{% url 'cart_remove' item.product.pk item.size %}" method="post">{% csrf_token %}<input type="hidden" name="color" value="{{ item.color }}"><button type="submit" class="cart-remove-button" aria-label="Remove {{ item.product.name }} from bag">Remove</button></form>
                 </td>
               </tr>
               {% endfor %}
@@ -131,7 +129,7 @@
                 <strong style="color:var(--status-green); font-size:12px; display:block;">✓ {{ coupon.code }} applied</strong>
                 <small style="color:#555; font-size:11px;">{{ coupon.title }}</small>
               </div>
-              <a href="{% url 'remove_coupon' %}" style="color:var(--status-red); font-size:11px; text-decoration:underline;">Remove</a>
+              <form method="post" action="{% url 'remove_coupon' %}">{% csrf_token %}<button type="submit" class="coupon-remove-button">Remove</button></form>
             </div>
           {% else %}
             <form action="{% url 'apply_coupon' %}" method="POST" style="display:flex; gap:8px;">
@@ -171,27 +169,21 @@
           <div class="summary-row">
             <span>Express Shipping:</span>
             <span>
-              {% if shipping == 0 %}
-                <span style="color:var(--status-green); font-weight:800;">FREE</span>
-              {% else %}
-                ₹{{ shipping }}
-              {% endif %}
+              <span data-cart-shipping-value style="color:var(--status-green); font-weight:800;">{% if shipping == 0 %}FREE{% else %}₹{{ shipping }}{% endif %}</span>
             </span>
           </div>
 
           <div class="grand-total-row summary-row">
             <span>Total Payable:</span>
-            <span style="font-size:22px;">₹{{ total }}</span>
+            <span id="cartDeliveryTotal" style="font-size:22px;">₹{{ total }}</span>
           </div>
 
-          <a href="{% url 'checkout' %}" class="btn-solid-dark btn-full" style="margin-top:20px; font-size:14px; padding:16px;">
-            PROCEED TO CHECKOUT <span>→</span>
-          </a>
+          {% if can_checkout %}<a href="{% url 'checkout' %}" class="btn-solid-dark btn-full" style="margin-top:20px; font-size:14px; padding:16px;">Proceed to checkout <span>→</span></a>{% else %}<button type="button" class="btn-solid-dark btn-full" style="margin-top:20px; font-size:14px; padding:16px;" disabled>Remove unavailable items to continue</button>{% endif %}
 
           <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border-hairline); font-size:11px; color:var(--text-secondary); display:flex; flex-direction:column; gap:8px;">
-            <div>🔒 256-bit Bank Grade Encrypted Checkout</div>
-            <div>⚡ UPI (GPay, PhonePe, Paytm), Cards &amp; COD</div>
-            <div>↻ 7-Day Easy Size Exchange Guarantee</div>
+            <div>Online payments are handled by Razorpay when enabled.</div>
+            <div>Payment options shown at checkout include UPI, cards, net banking and COD.</div>
+            <div><a href="{% url 'information_page' 'returns' %}">Read return and exchange information</a></div>
           </div>
         </div>
       </div>

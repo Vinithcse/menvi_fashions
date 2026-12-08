@@ -1,14 +1,13 @@
 {% extends 'store/base.html' %}
 {% load static %}
 
-{% block title %}Checkout // Secure Studio Order | MENVI FASHIONS{% endblock %}
+{% block title %}Checkout | MENVI FASHIONS{% endblock %}
 
 {% block content %}
 <div class="checkout-page section-wrap">
   <div class="catalog-hero-header" style="margin-bottom: 24px;">
-    <span class="detail-collection-kicker">STEP 02 // CONFIRMATION</span>
-    <h1>Secure Studio Checkout</h1>
-    <p>Provide your shipping destination and select your preferred payment mode.</p>
+    <h1>Checkout</h1>
+    <p>Add your delivery details and choose how you’d like to pay.</p>
   </div>
 
   <form method="POST" action="{% url 'checkout' %}" id="checkoutForm" class="checkout-layout">
@@ -177,7 +176,7 @@
           </button>
 
           <p style="text-align:center; font-size:11px; color:var(--text-tertiary); margin-top:16px;">
-            By placing order, you agree to the MENVI terms of sale, privacy policy, and 7-day exchange rules.
+            By placing your order, you agree to the <a href="{% url 'information_page' 'terms' %}">terms of sale</a> and <a href="{% url 'information_page' 'privacy' %}">privacy notice</a>. Confirm return and exchange eligibility with MENVI before ordering.
           </p>
         </div>
       </div>

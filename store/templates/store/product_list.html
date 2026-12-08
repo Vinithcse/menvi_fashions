@@ -1,131 +1,85 @@
 {% extends 'store/base.html' %}
 {% load static %}
 
-{% block title %}
-  {% if selected_category %}{{ selected_category.name }} | MENVI FASHIONS{% elif search_query %}Search: "{{ search_query }}" | MENVI FASHIONS{% else %}Shop Men | MENVI FASHIONS{% endif %}
-{% endblock %}
+{% block title %}{% if selected_category %}{{ selected_category.name }} | MENVI Fashions{% elif search_query %}{{ search_query }} | MENVI Fashions{% else %}Shop menswear | MENVI Fashions{% endif %}{% endblock %}
+{% block meta_description %}Shop the MENVI Fashions collection of men's T-shirts, oversized fits and hoodies.{% endblock %}
 
 {% block content %}
 <div class="catalog-page section-wrap">
-  <!-- Breadcrumb -->
-  <nav class="catalog-breadcrumb">
-    <a href="{% url 'home' %}">Home</a> &gt; 
-    <a href="{% url 'product_list' %}">Shop Men</a>
-    {% if selected_category %} &gt; <span style="color:var(--text-primary); font-weight:700;">{{ selected_category.name }}</span>{% endif %}
+  <nav class="catalog-breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'home' %}">Home</a><span aria-hidden="true">/</span>
+    {% if selected_category %}<a href="{% url 'product_list' %}">Shop</a><span aria-hidden="true">/</span><span aria-current="page">{{ selected_category.name }}</span>{% else %}<span aria-current="page">Shop all</span>{% endif %}
   </nav>
 
-  <!-- Editorial Header -->
-  <div class="catalog-hero-header">
-    <h1>
-      {% if selected_category %}
-        {{ selected_category.name }}
-      {% elif search_query %}
-        Results for "{{ search_query }}"
-      {% else %}
-        All Streetwear Drops
-      {% endif %}
-    </h1>
-    <p>
-      {% if selected_category and selected_category.description %}
-        {{ selected_category.description }}
-      {% else %}
-        Showing {{ products.count }} garments engineered with 240+ GSM pure cotton, architectural drop-shoulder proportions, and custom screenprints.
-      {% endif %}
-    </p>
-  </div>
+  <header class="catalog-hero-header">
+    <p class="menvi-eyebrow">MENVI FASHIONS · THE COLLECTION</p>
+    <h1>{% if selected_category %}{{ selected_category.name }}{% elif search_query %}Results for “{{ search_query }}”{% else %}Shop the collection{% endif %}</h1>
+    <p>{% if selected_category and selected_category.description %}{{ selected_category.description }}{% else %}Considered menswear for your everyday rotation. Filter the collection to find your fit.{% endif %}</p>
+  </header>
 
-  <!-- Filter & Sort Bar -->
-  <div class="catalog-filter-bar">
-    <div class="filter-pills-row">
-      <a href="{% url 'product_list' %}" class="filter-pill {% if not selected_category %}active{% endif %}">All Silhouettes</a>
-      {% for cat in categories %}
-        <a href="{% url 'product_list' %}?category={{ cat.slug }}" class="filter-pill {% if selected_category and selected_category.slug == cat.slug %}active{% endif %}">
-          {{ cat.name }}
-        </a>
-      {% endfor %}
-    </div>
+  <nav class="filter-pills-row" aria-label="Shop by category">
+    <a href="{% url 'product_list' %}" class="filter-pill {% if not selected_category %}active{% endif %}">All styles</a>
+    {% for cat in categories %}<a href="{% url 'category_products' cat.slug %}" class="filter-pill {% if selected_category and selected_category.pk == cat.pk %}active{% endif %}">{{ cat.name }}</a>{% endfor %}
+  </nav>
 
-    <!-- Sort Dropdown -->
-    <form method="GET" style="margin: 0;">
+  <div class="catalog-toolbar">
+    <form class="catalog-filters" method="get" action="{% url 'product_list' %}">
       {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category.slug }}">{% endif %}
-      {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
-      <label for="catalogSort" class="sr-only">Sort Drops</label>
-      <select name="sort" id="catalogSort" class="sort-select-editorial" onchange="this.form.submit()">
-        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Sort // Newest Drops</option>
-        <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price // Low to High</option>
-        <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price // High to Low</option>
-        <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Popular // Featured Drops</option>
-      </select>
+      <label class="catalog-search-field">Search<input type="search" name="q" value="{{ search_query }}" placeholder="Search the collection"></label>
+      <label class="catalog-sort-field">Sort<select name="sort"><option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option><option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price: low to high</option><option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: high to low</option><option value="popular" {% if sort == 'popular' %}selected{% endif %}>Most ordered</option></select></label>
+      <details class="catalog-advanced-filters" {% if size_filter or color_filter or min_price or max_price %}open{% endif %}>
+        <summary>Filters{% if size_filter or color_filter or min_price or max_price %}<span> · Active</span>{% endif %}</summary>
+        <div class="catalog-advanced-options">
+          <label>Minimum price<input type="number" name="min_price" value="{{ min_price }}" min="0" step="1" inputmode="numeric"></label>
+          <label>Maximum price<input type="number" name="max_price" value="{{ max_price }}" min="0" step="1" inputmode="numeric"></label>
+          <label>Size<select name="size"><option value="">Any size</option>{% for size in size_options %}<option value="{{ size }}" {% if size_filter == size %}selected{% endif %}>{{ size }}</option>{% endfor %}</select></label>
+          <label>Colour<select name="color"><option value="">Any colour</option>{% for colour in available_colors %}<option value="{{ colour }}" {% if color_filter|lower == colour|lower %}selected{% endif %}>{{ colour }}</option>{% endfor %}</select></label>
+        </div>
+      </details>
+      <button type="submit" class="btn-solid-dark catalog-apply-filters">Apply</button>
+      {% if search_query or size_filter or color_filter or min_price or max_price %}<a class="clear-filters" href="{% if selected_category %}{% url 'category_products' selected_category.slug %}{% else %}{% url 'product_list' %}{% endif %}">Clear filters</a>{% endif %}
     </form>
   </div>
 
-  <!-- Product Grid -->
+  <p class="catalog-result-count" aria-live="polite">{{ page_obj.paginator.count }} {% if page_obj.paginator.count == 1 %}style{% else %}styles{% endif %}</p>
   <div class="product-grid">
     {% for product in products %}
-    <article class="product-card" data-product-id="{{ product.id }}">
-      <a class="product-image" href="{% url 'product_detail' product.pk %}">
-        {% if product.image %}
-          <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
-        {% else %}
-          <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=85" alt="{{ product.name }}" loading="lazy">
-        {% endif %}
-        
-        <button class="wishlist-btn" type="button" aria-label="Add {{ product.name }} to wishlist">♡</button>
-        
-        {% if product.badge %}
-          <span class="product-badge">{{ product.badge }}</span>
-        {% elif product.discount_percent > 0 %}
-          <span class="product-badge discount-badge">{{ product.discount_percent }}% OFF</span>
-        {% endif %}
-
-        {% if not product.is_in_stock %}
-          <div class="out-of-stock-overlay">SOLD OUT</div>
-        {% elif product.is_low_stock %}
-          <div style="position:absolute; bottom:8px; left:8px; background:var(--status-amber-bg); color:var(--status-amber); font-size:10px; font-weight:800; padding:2px 6px;">
-            Only {{ product.stock }} left!
-          </div>
-        {% endif %}
-      </a>
-
+    <article class="product-card catalog-product-card" data-product-id="{{ product.id }}" data-product-cart-url="{% url 'cart_add' product.pk %}">
+      <div class="product-media" data-color-images="{{ product.home_color_images_json }}">
+        <a class="product-image" href="{{ product.get_absolute_url }}">
+          {% if product.image or product.home_default_image_url %}<img class="catalog-product-front" src="{% if product.image %}{{ product.image.url }}{% else %}{{ product.home_default_image_url }}{% endif %}" data-default-src="{% if product.image %}{{ product.image.url }}{% else %}{{ product.home_default_image_url }}{% endif %}" alt="{{ product.name }}" width="900" height="1200" loading="lazy" decoding="async">{% else %}<span class="product-image-empty" aria-hidden="true"></span>{% endif %}
+          {% if product.badge %}<span class="product-badge">{{ product.badge }}</span>{% elif product.discount_percent > 0 %}<span class="product-badge discount-badge">{{ product.discount_percent }}% off</span>{% endif %}
+          {% if not product.is_in_stock %}<span class="out-of-stock-overlay">Sold out</span>{% endif %}
+        </a>
+        <form class="wishlist-form" method="post" action="{% url 'wishlist_toggle' product.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="wishlist-btn {% if product.pk in wishlist_product_ids %}active{% endif %}" data-product-name="{{ product.name }}" type="submit" aria-label="{% if product.pk in wishlist_product_ids %}Remove {{ product.name }} from{% else %}Add {{ product.name }} to{% endif %} wishlist" aria-pressed="{% if product.pk in wishlist_product_ids %}true{% else %}false{% endif %}">{% if product.pk in wishlist_product_ids %}♥{% else %}♡{% endif %}</button></form>
+      </div>
       <div class="product-info">
-        <div class="product-cat-name">{{ product.category.name|default:"STUDIO DROP" }}</div>
-        <a class="product-name" href="{% url 'product_detail' product.pk %}">{{ product.name }}</a>
-        
-        <div class="price-row">
-          <strong>₹{{ product.price }}</strong>
-          {% if product.original_price and product.original_price > product.price %}
-            <del>₹{{ product.original_price }}</del>
-            <span class="discount">{{ product.discount_percent }}% OFF</span>
-          {% endif %}
-        </div>
-
-        <!-- Quick Size & Instant Add -->
+        <div class="product-cat-name">{{ product.category.name|default:"MENVI essentials" }}</div>
+        <a class="product-name" href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+        <div class="price-row"><strong>₹{{ product.price }}</strong>{% if product.original_price and product.original_price > product.price %}<del>₹{{ product.original_price }}</del><span class="discount">{{ product.discount_percent }}% off</span>{% endif %}</div>
         <div class="quick-add-wrap">
-          <div class="size-row" data-product-id="{{ product.id }}">
-            <button type="button" data-size="S" class="size-btn">S</button>
-            <button type="button" data-size="M" class="size-btn chosen">M</button>
-            <button type="button" data-size="L" class="size-btn">L</button>
-            <button type="button" data-size="XL" class="size-btn">XL</button>
-            <button type="button" data-size="XXL" class="size-btn">XXL</button>
+          <div class="size-row" data-product-id="{{ product.id }}" data-selected-color="{{ product.color_list.0 }}" role="group" aria-label="Select size for {{ product.name }}">
+            {% for size_stock in product.size_stocks.all %}<button type="button" data-size="{{ size_stock.size }}" data-size-color="{{ size_stock.color }}" class="size-btn {% if size_stock.stock <= 0 %}unavailable{% endif %}" {% if size_stock.stock <= 0 %}disabled aria-label="Size {{ size_stock.size }} in {{ size_stock.color }} unavailable"{% else %}aria-label="Choose size {{ size_stock.size }} in {{ size_stock.color }}"{% endif %}>{{ size_stock.size }}</button>{% empty %}{% for size in size_options %}<button type="button" data-size="{{ size }}" data-size-color="{{ product.color_list.0 }}" class="size-btn {% if product.stock <= 0 %}unavailable{% endif %}" {% if product.stock <= 0 %}disabled{% endif %}>{{ size }}</button>{% endfor %}{% endfor %}
           </div>
-          
-          {% if product.is_in_stock %}
-            <button class="quick-cart-btn" onclick="quickAddToCart({{ product.id }}, this)">
-              + ADD TO BAG
-            </button>
-          {% else %}
-            <button class="quick-cart-btn disabled" disabled>SOLD OUT</button>
+          {% if product.color_list %}
+          <div class="catalog-color-options" role="group" aria-label="Available colours for {{ product.name }}">
+            {% for colour in product.color_list %}
+            <button class="catalog-color-swatch" type="button" data-color="{{ colour }}" data-color-hex="{% for color_name, color_hex in product.color_hexes.items %}{% if color_name == colour %}{{ color_hex }}{% endif %}{% endfor %}" aria-label="Choose {{ colour }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" title="{{ colour }}"><span aria-hidden="true"></span></button>
+            {% endfor %}
+            <span class="catalog-color-name" aria-live="polite">{{ product.color_list.0 }}</span>
+          </div>
           {% endif %}
+          {% if product.is_in_stock %}<button class="quick-cart-btn" type="button" onclick="quickAddToCart({{ product.id }}, this)" aria-label="Add {{ product.name }} to bag">Add to bag</button>{% else %}<button class="quick-cart-btn disabled" disabled>Sold out</button>{% endif %}
         </div>
       </div>
     </article>
-    {% empty %}
-    <div class="empty-state" style="grid-column: 1 / -1; background:var(--bg-bone); padding:60px 20px; text-align:center; border:1px solid var(--border-hairline);">
-      <h3 style="font-family:var(--font-editorial); font-size:24px; text-transform:uppercase;">No garments found</h3>
-      <p style="color:var(--text-secondary); margin:8px 0 20px;">Try adjusting your search query or view all available silhouettes.</p>
-      <a href="{% url 'product_list' %}" class="btn-solid-dark">View All Drops <span>→</span></a>
-    </div>
-    {% endfor %}
+    {% empty %}<div class="empty-state catalog-empty"><h2>No styles found</h2><p>Try another search or clear your filters.</p><a href="{% url 'product_list' %}" class="btn-solid-dark">View all styles</a></div>{% endfor %}
   </div>
+
+  {% if page_obj.paginator.num_pages > 1 %}<nav class="catalog-pagination" aria-label="Product pages">
+    {% if page_obj.has_previous %}<a href="{% querystring page=page_obj.previous_page_number %}" aria-label="Previous page">← Previous</a>{% else %}<span aria-disabled="true">← Previous</span>{% endif %}
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="{% querystring page=page_obj.next_page_number %}" aria-label="Next page">Next →</a>{% else %}<span aria-disabled="true">Next →</span>{% endif %}
+  </nav>{% endif %}
 </div>
 {% endblock %}

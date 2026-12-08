@@ -2,15 +2,17 @@
 {% load static %}
 
 {% block title %}{{ product.name }} | MENVI FASHIONS{% endblock %}
+{% block meta_description %}{{ product.description|default:product.name|truncatechars:155 }}{% endblock %}
 
 {% block content %}
-<div class="product-detail-page section-wrap">
+<script type="application/ld+json">{{ product_schema_json|safe }}</script>
+<div class="product-detail-page section-wrap{% if product.is_in_stock %} has-purchase-bar{% endif %}">
   <!-- Breadcrumb -->
   <nav class="catalog-breadcrumb">
     <a href="{% url 'home' %}">Home</a> &gt; 
     <a href="{% url 'product_list' %}">Shop Men</a> &gt; 
     {% if product.category %}
-      <a href="{% url 'product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a> &gt; 
+      <a href="{% url 'category_products' product.category.slug %}">{{ product.category.name }}</a> &gt;
     {% endif %}
     <span style="color:var(--text-primary); font-weight:700;">{{ product.name }}</span>
   </nav>
@@ -19,52 +21,34 @@
     <!-- Left Column: High-Res Editorial Photography Gallery -->
     <div class="detail-gallery">
       <div class="detail-main-frame{% if product.all_images|length > 1 %} has-secondary{% endif %}">
-        <img id="mainProductImage" src="{{ product.all_images.0 }}" alt="{{ product.name }}" data-image-index="0">
+        {% if product.all_images %}<img id="mainProductImage" src="{{ product.all_images.0 }}" alt="{{ product.name }}" data-image-index="0">{% else %}<div class="product-image-placeholder" role="img" aria-label="Product image not available">MENVI FASHIONS</div>{% endif %}
         {% if product.all_images|length > 1 %}<img id="secondaryProductImage" src="{{ product.all_images.1 }}" alt="{{ product.name }} alternate view" loading="lazy">{% endif %}
-        <button class="gallery-arrow gallery-prev" type="button" aria-label="Previous product image" onclick="stepProductImage(-1)">‹</button>
-        <button class="gallery-arrow gallery-next" type="button" aria-label="Next product image" onclick="stepProductImage(1)">›</button>
-        <div class="gallery-count"><span id="galleryCurrent">1</span> / {{ product.all_images|length }}</div>
-        <div class="gallery-color-picker" aria-label="Choose product color">
-          <small>COLOR</small>
-          {% for color in product.color_list %}
-            <button type="button" class="gallery-color-swatch {% if forloop.first %}selected{% endif %}" data-color="{{ color }}" title="{{ color }}" aria-label="Choose {{ color }}" onclick="selectProductColor(this)"></button>
-          {% endfor %}
-        </div>
-        
+        <button class="gallery-arrow gallery-prev" type="button" aria-label="Previous product image" onclick="stepProductImage(-1)" {% if product.all_images|length < 2 %}hidden{% endif %}>‹</button><button class="gallery-arrow gallery-next" type="button" aria-label="Next product image" onclick="stepProductImage(1)" {% if product.all_images|length < 2 %}hidden{% endif %}>›</button><div class="gallery-count" {% if product.all_images|length < 2 %}hidden{% endif %}><span id="galleryCurrent">1</span> / <span id="galleryTotal">{{ product.all_images|length }}</span></div>
         {% if product.badge %}
           <span class="product-badge" style="font-size:11px; padding:6px 12px;">{{ product.badge }}</span>
         {% elif product.discount_percent > 0 %}
           <span class="product-badge discount-badge" style="font-size:11px; padding:6px 12px;">{{ product.discount_percent }}% OFF</span>
         {% endif %}
       </div>
-      <div class="detail-thumbnails" aria-label="Product images">
+      <div class="detail-thumbnails" aria-label="Product images" {% if product.all_images|length < 2 %}hidden{% endif %}>
         {% for image_url in product.all_images %}
           <button type="button" class="detail-thumbnail {% if forloop.first %}active{% endif %}" data-image-index="{{ forloop.counter0 }}" data-image-url="{{ image_url }}" onclick="showProductImage({{ forloop.counter0 }})" aria-label="View product image {{ forloop.counter }}"><img src="{{ image_url }}" alt="{{ product.name }} view {{ forloop.counter }}" loading="lazy"></button>
         {% endfor %}
       </div>
 
       <div class="detail-trust-cards">
-        <div class="detail-trust-card">
-          <span>FABRIC SPEC</span>
-          <b>240+ GSM Heavy</b>
-        </div>
-        <div class="detail-trust-card">
-          <span>100% ORGANIC</span>
-          <b>Combed Cotton</b>
-        </div>
-        <div class="detail-trust-card">
-          <span>EASY EXCHANGE</span>
-          <b>7-Day Swap</b>
-        </div>
+        <div class="detail-trust-card"><span>SHIPPING</span><b>₹{{ standard_shipping_fee }} under ₹{{ free_shipping_threshold }}</b></div>
+        <div class="detail-trust-card"><span>FREE SHIPPING</span><b>Orders ₹{{ free_shipping_threshold }}+</b></div>
+        <div class="detail-trust-card"><span>NEED HELP?</span><b>{% if contact_phone %}<a href="tel:{{ contact_phone|cut:' ' }}">Call MENVI</a>{% elif contact_email %}<a href="mailto:{{ contact_email }}">Email MENVI</a>{% else %}Contact details unavailable{% endif %}</b></div>
       </div>
     </div>
 
     <!-- Right Column: Purchasing & Technical Specs -->
     <div class="detail-info-col">
-      <span class="detail-collection-kicker">{{ product.category.name|default:"STUDIO DROP" }} // SERIES 04</span>
+      <span class="detail-collection-kicker">{{ product.category.name|default:"MENVI FASHIONS" }}</span>
       <h1 class="detail-title">{{ product.name }}</h1>
 
-      <p class="detail-intro">Premium men's streetwear, made for everyday wear.</p>
+      {% if product.description %}<p class="detail-intro">{{ product.description }}</p>{% endif %}
 
       <!-- Price Box -->
       <div class="detail-pricing-box">
@@ -73,17 +57,16 @@
           <span class="detail-mrp">MRP ₹{{ product.original_price }}</span>
           <span class="detail-discount-tag">{{ product.discount_percent }}% OFF</span>
         {% endif %}
-        <span class="tax-disclaimer">Inclusive of all local taxes and import duties</span>
       </div>
 
       <!-- Stock Status -->
       <div>
         {% if not product.is_in_stock %}
-          <span class="stock-status-pill stock-out">✕ Currently Sold Out in Archive</span>
+          <span class="stock-status-pill stock-out">Sold out</span>
         {% elif product.is_low_stock %}
           <span class="stock-status-pill stock-low">⚡ Low Inventory: Only {{ product.stock }} pieces remaining</span>
         {% else %}
-          <span class="stock-status-pill stock-in">✓ In Stock &amp; Ready for Fast Dispatch</span>
+          <span class="stock-status-pill stock-in">In stock</span>
         {% endif %}
       </div>
 
@@ -110,13 +93,22 @@
               </div>
             </label>
           {% empty %}
-            {% for sz in "S,M,L,XL,XXL"|make_list %}
+            {% for sz in size_options %}
               <label class="size-tile-label">
-                <input type="radio" name="size" value="{{ sz }}" {% if sz == 'M' %}checked{% endif %}>
+                <input type="radio" name="size" value="{{ sz }}" data-stock="{{ product.stock }}" {% if sz == 'M' %}checked{% endif %}>
                 <div class="size-tile-box"><span>{{ sz }}</span></div>
               </label>
             {% endfor %}
           {% endfor %}
+        </div>
+
+        <div class="product-color-selector">
+          <div class="product-color-heading"><span>COLOR IMAGE</span><span id="selectedProductColorLabel" aria-live="polite">{{ product.color_list.0 }}</span></div>
+          <div class="product-color-options" role="group" aria-label="Choose a product colour">
+            {% for color in product.color_list %}
+              <button type="button" class="product-color-option{% if forloop.first %} selected{% endif %}" data-color="{{ color }}" data-color-hex="{% for color_name, color_hex in product.color_hexes.items %}{% if color_name == color %}{{ color_hex }}{% endif %}{% endfor %}" title="{{ color }}" aria-label="Choose {{ color }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" onclick="selectProductColor(this)"><span class="product-color-chip" aria-hidden="true"></span></button>
+            {% endfor %}
+          </div>
         </div>
 
         <!-- Quantity & Actions -->
@@ -125,8 +117,8 @@
             <span>QUANTITY:</span>
             <div class="qty-stepper">
               <button type="button" onclick="adjustDetailQty(-1)">−</button>
-              <input type="number" id="productQty" name="quantity" value="1" min="1" max="{{ product.stock }}" readonly>
-              <button type="button" onclick="adjustDetailQty(1, {{ product.stock }})">+</button>
+              <input type="number" id="productQty" name="quantity" value="1" min="1" max="{{ product.stock }}" readonly aria-label="Quantity">
+              <button type="button" onclick="adjustDetailQty(1)" aria-label="Increase quantity">+</button>
             </div>
           </div>
 
@@ -135,13 +127,10 @@
               <button type="submit" name="add_to_cart" class="btn-solid-dark btn-full">
                 <span>＋</span> ADD TO BAG
               </button>
-              <button type="button" class="detail-wishlist-action" aria-pressed="false" onclick="toggleDetailWishlist(this)">
-                <span aria-hidden="true">♡</span> WISHLIST
+              <button type="submit" name="buy_now" value="true" class="btn-outline-dark btn-full detail-buy-now">
+                BUY NOW
               </button>
             </div>
-            <button type="submit" name="buy_now" value="true" class="btn-outline-dark btn-full detail-buy-now">
-              ⚡ BUY NOW (DIRECT TO CHECKOUT)
-            </button>
           {% else %}
             <button type="button" class="btn-solid-dark btn-full" style="opacity:0.5; cursor:not-allowed;" disabled>
               SOLD OUT IN ARCHIVE
@@ -150,45 +139,59 @@
         </div>
       </form>
 
+      <section class="delivery-check-card" aria-labelledby="productDeliveryTitle">
+        <h3 id="productDeliveryTitle">Check delivery to your PIN</h3>
+        <form method="post" action="{% url 'pincode_delivery_check' %}" class="delivery-check-form" data-pincode-check>
+          {% csrf_token %}
+          <label class="sr-only" for="productDeliveryPincode">6-digit PIN code</label>
+          <input id="productDeliveryPincode" name="pincode" type="text" inputmode="numeric" autocomplete="postal-code" pattern="[1-9][0-9]{5}" maxlength="6" value="{{ delivery_pincode }}" placeholder="Enter 6-digit PIN" required>
+          <button type="submit">Check</button>
+        </form>
+        <p class="delivery-check-result" data-pincode-result role="status" aria-live="polite">{% if delivery_pincode %}Estimated delivery in {{ delivery_options.delivery_days_min }}–{{ delivery_options.delivery_days_max }} days. {% if delivery_options.free_delivery_all_pincodes %}Delivery is free.{% else %}Delivery charges depend on the order total.{% endif %} COD unavailable.{% endif %}</p>
+      </section>
+
+      {% if product.is_in_stock %}<div class="mobile-purchase-bar" role="group" aria-label="Purchase {{ product.name }}">
+        <button type="submit" form="productForm" name="buy_now" value="true" class="mobile-buy-now">Buy now</button>
+        <button type="submit" form="productForm" name="add_to_cart" class="mobile-add-to-bag">Add to bag · ₹{{ product.price }}</button>
+      </div>{% endif %}
+
+      <form class="detail-wishlist-form" method="post" action="{% url 'wishlist_toggle' product.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" class="detail-wishlist-action {% if product.pk in wishlist_product_ids %}selected{% endif %}" aria-pressed="{% if product.pk in wishlist_product_ids %}true{% else %}false{% endif %}"><span aria-hidden="true">{% if product.pk in wishlist_product_ids %}♥{% else %}♡{% endif %}</span>{% if product.pk in wishlist_product_ids %}SAVED TO WISHLIST{% else %}ADD TO WISHLIST{% endif %}</button></form>
+
       <!-- Specifications Accordion -->
       <div class="detail-specs-accordion">
         <details open>
           <summary><b>Silhouette &amp; Fit</b></summary>
           <div class="accordion-body">
-            <p>{{ product.description|default:"Cut in an intentional drop-shoulder silhouette with widened chest geometry and reduced collar sag. Designed to drape without clinging, giving clean structural presence." }}</p>
+            {% if product.fit_type %}<p>{{ product.fit_type }}</p>{% else %}<p>Fit information has not been supplied for this style yet.</p>{% endif %}
           </div>
         </details>
 
         <details>
-          <summary><b>Fabric Engineering (240+ GSM)</b></summary>
+          <summary><b>Fabric &amp; Weight</b></summary>
           <div class="accordion-body">
-            <ul>
-              <li><b>Composition:</b> 100% Super-Combed Long Staple Cotton</li>
-              <li><b>Fabric Weight:</b> 240+ GSM High-Density Weave</li>
-              <li><b>Finishing:</b> Pre-shrunk &amp; Bio-washed with natural enzyme wash</li>
-              <li><b>Screenprint:</b> High-density discharge screenprint for zero hand-feel texture</li>
-            </ul>
+            {% if product.fabric_details or product.gsm %}<ul>{% if product.fabric_details %}<li><b>Fabric:</b> {{ product.fabric_details }}</li>{% endif %}{% if product.gsm %}<li><b>Weight:</b> {{ product.gsm }} GSM</li>{% endif %}</ul>{% else %}<p>Verified fabric details have not been supplied for this style yet.</p>{% endif %}
           </div>
         </details>
 
         <details>
-          <summary><b>Wash &amp; Garment Care</b></summary>
+          <summary><b>Delivery, Returns &amp; Exchanges</b></summary>
           <div class="accordion-body">
-            <p>Machine wash cold (30°C max) inside out. Do not tumble dry. Do not iron directly on graphics. Dry flat in shade to preserve garment geometry.</p>
-          </div>
-        </details>
-
-        <details>
-          <summary><b>Shipping &amp; 7-Day Exchange</b></summary>
-          <div class="accordion-body">
-            <p>• <b>Fast Dispatch:</b> Orders packed and dispatched within 24 hours.</p>
-            <p>• <b>Delivery:</b> 3 to 5 business days nationwide express shipping.</p>
-            <p>• <b>Size Exchange:</b> 7-day hassle-free size replacement support.</p>
+            {% if delivery_options.free_delivery_all_pincodes %}<p>Delivery is free to all valid Indian PIN codes.</p>{% else %}<p>Shipping is ₹{{ standard_shipping_fee }} for orders under ₹{{ free_shipping_threshold }} and free from ₹{{ free_shipping_threshold }}.</p>{% endif %}
+            <p>Estimated delivery: {{ delivery_options.delivery_days_min }}–{{ delivery_options.delivery_days_max }} days.</p>
+            {% if delivery_policy %}<p>{{ delivery_policy|linebreaksbr }}</p>{% endif %}
+            {% if return_policy %}<p>{{ return_policy|linebreaksbr }}</p>{% else %}<p>Delivery timing and return or exchange eligibility have not been published yet. Please confirm them with MENVI before ordering.</p>{% endif %}
+            {% if contact_phone %}<p><a href="tel:{{ contact_phone|cut:' ' }}">{{ contact_phone }}</a>{% if contact_email %} · {% endif %}{% endif %}{% if contact_email %}<a href="mailto:{{ contact_email }}">{{ contact_email }}</a>{% endif %}{% if contact_phone %}</p>{% endif %}
           </div>
         </details>
       </div>
     </div>
   </div>
+
+  <section class="product-reviews" aria-labelledby="reviews-title">
+    <div class="editorial-heading-row"><div><p class="heading-meta-eyebrow">VERIFIED CUSTOMER FEEDBACK</p><h2 id="reviews-title">Reviews</h2></div></div>
+    {% for review in reviews %}<article class="product-review"><div class="review-rating" aria-label="{{ review.rating }} out of 5 stars">{% for star in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</div><h3>{{ review.title }}</h3><p>{{ review.body }}</p><small>Verified purchase · {{ review.user.first_name|default:"MENVI customer" }} · {{ review.created_at|date:"j M Y" }}</small></article>{% empty %}<p class="muted">No verified reviews have been published for this style yet.</p>{% endfor %}
+    {% if can_review %}<form method="post" class="review-form">{% csrf_token %}<input type="hidden" name="submit_review" value="1"><h3>Review a purchase</h3>{{ review_form.non_field_errors }}<label for="id_rating">Rating</label>{{ review_form.rating }}{{ review_form.rating.errors }}<label for="id_title">Review title</label>{{ review_form.title }}{{ review_form.title.errors }}<label for="id_body">Your review</label>{{ review_form.body }}{{ review_form.body.errors }}<button type="submit" class="btn-solid-dark">Submit review</button></form>{% elif user.is_authenticated %}<p class="muted">Reviews are available after a paid order for this style.</p>{% else %}<p><a href="{% url 'customer_login' %}?next={{ request.path|urlencode }}">Sign in to review a purchase</a></p>{% endif %}
+  </section>
 
   <!-- Related Recommendations -->
   {% if related_products %}
@@ -199,10 +202,10 @@
         <h2>Recommended Pairings</h2>
       </div>
     </div>
-    <div class="product-grid">
+      <div class="product-grid">
       {% for rel in related_products %}
       <article class="product-card" data-product-id="{{ rel.id }}">
-        <a class="product-image" href="{% url 'product_detail' rel.pk %}">
+        <a class="product-image" href="{{ rel.get_absolute_url }}">
           {% if rel.image %}
             <img src="{{ rel.image.url }}" alt="{{ rel.name }}" loading="lazy">
           {% else %}
@@ -211,7 +214,7 @@
           {% if rel.badge %}<span class="product-badge">{{ rel.badge }}</span>{% endif %}
         </a>
         <div class="product-info">
-          <a class="product-name" href="{% url 'product_detail' rel.pk %}">{{ rel.name }}</a>
+          <a class="product-name" href="{{ rel.get_absolute_url }}">{{ rel.name }}</a>
           <div class="price-row">
             <strong>₹{{ rel.price }}</strong>
             {% if rel.original_price and rel.original_price > rel.price %}<del>₹{{ rel.original_price }}</del>{% endif %}
@@ -225,32 +228,24 @@
 </div>
 
 <!-- Size Chart Modal -->
-<div class="modal-overlay" id="sizeGuideModal" onclick="closeSizeModal(event)">
+<div class="modal-overlay" id="sizeGuideModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="size-guide-title" onclick="closeSizeModal(event)">
   <div class="modal-box" onclick="event.stopPropagation()">
     <div class="modal-header">
-      <h3 style="font-family:var(--font-editorial); font-size:22px; text-transform:uppercase;">MENVI Sizing Matrix (Inches)</h3>
+      <h3 id="size-guide-title" style="font-family:var(--font-editorial); font-size:22px; text-transform:uppercase;">Size guide</h3>
       <button type="button" class="modal-close" onclick="closeSizeModal()">✕</button>
     </div>
     <div class="modal-body">
-      <p class="muted" style="margin-bottom:15px;">All garments are cut in an intentional oversized drop-shoulder fit. Choose your normal size for boxy streetwear fit, or size down for tailored fit.</p>
-      <table class="size-table">
+      {% if has_size_measurements %}<p class="muted" style="margin-bottom:15px;">Measurements are in centimetres. Compare with a similar garment laid flat.</p><table class="size-table">
         <thead>
           <tr>
             <th>SIZE</th>
-            <th>CHEST</th>
-            <th>LENGTH</th>
-            <th>SHOULDER</th>
-            <th>SLEEVE</th>
+            <th>CHEST (CM)</th><th>LENGTH (CM)</th><th>SHOULDER (CM)</th><th>SLEEVE (CM)</th>
           </tr>
         </thead>
         <tbody>
-          <tr><td><b>S</b></td><td>42"</td><td>28"</td><td>21"</td><td>8.5"</td></tr>
-          <tr><td><b>M</b></td><td>44"</td><td>29"</td><td>22"</td><td>9.0"</td></tr>
-          <tr><td><b>L</b></td><td>46"</td><td>30"</td><td>23"</td><td>9.5"</td></tr>
-          <tr><td><b>XL</b></td><td>48"</td><td>31"</td><td>24"</td><td>10.0"</td></tr>
-          <tr><td><b>XXL</b></td><td>50"</td><td>32"</td><td>25"</td><td>10.5"</td></tr>
+          {% for stock in size_stocks %}<tr><td><b>{{ stock.size }}</b></td><td>{{ stock.chest_cm|default:"—" }}</td><td>{{ stock.length_cm|default:"—" }}</td><td>{{ stock.shoulder_cm|default:"—" }}</td><td>{{ stock.sleeve_cm|default:"—" }}</td></tr>{% endfor %}
         </tbody>
-      </table>
+      </table>{% else %}<p class="muted">Garment measurements have not been supplied for this style yet.</p>{% if product.fit_type %}<p>Listed fit: {{ product.fit_type }}</p>{% endif %}{% endif %}
     </div>
   </div>
 </div>
@@ -259,39 +254,84 @@
 {% block extra_scripts %}
 <script>
   const productImageUrls = [{% for image_url in product.all_images %}'{{ image_url|escapejs }}'{% if not forloop.last %},{% endif %}{% endfor %}];
+  const colorImageUrls = JSON.parse('{{ color_images|escapejs }}');
+  const defaultProductImageUrls = productImageUrls.slice();
   let activeProductImage = 0;
-  function showProductImage(index) {
+  let sizeGuideTrigger = null;
+  function showProductImage(index, transition = false, imageAlt = '{{ product.name|escapejs }}') {
     if (!productImageUrls.length) return;
     activeProductImage = (index + productImageUrls.length) % productImageUrls.length;
-    const image = document.getElementById('mainProductImage');
-    image.src = productImageUrls[activeProductImage];
-    image.dataset.imageIndex = activeProductImage;
+    const frame = document.querySelector('.detail-main-frame');
     const secondaryImage = document.getElementById('secondaryProductImage');
-    if (secondaryImage) {
-      const secondaryIndex = (activeProductImage + 1) % productImageUrls.length;
-      secondaryImage.src = productImageUrls[secondaryIndex];
-      secondaryImage.alt = '{{ product.name|escapejs }} alternate view ' + (secondaryIndex + 1);
+    const hasSecondary = productImageUrls.length > 1;
+    frame?.classList.toggle('has-secondary', hasSecondary);
+    if (secondaryImage) secondaryImage.hidden = !hasSecondary;
+    const image = document.getElementById('mainProductImage');
+    if (image) {
+      if (transition) window.menviCrossfadePhoto(image, productImageUrls[activeProductImage], imageAlt, frame);
+      else image.src = productImageUrls[activeProductImage];
+      image.alt = imageAlt;
+      image.dataset.imageIndex = activeProductImage;
     }
-    document.getElementById('galleryCurrent').textContent = activeProductImage + 1;
+    if (secondaryImage) {
+      if (hasSecondary) {
+        const secondaryIndex = (activeProductImage + 1) % productImageUrls.length;
+        const secondaryAlt = '{{ product.name|escapejs }} alternate view ' + (secondaryIndex + 1);
+        if (transition) window.menviCrossfadePhoto(secondaryImage, productImageUrls[secondaryIndex], secondaryAlt, frame);
+        else secondaryImage.src = productImageUrls[secondaryIndex];
+        secondaryImage.alt = secondaryAlt;
+      }
+    }
+    const current = document.getElementById('galleryCurrent');
+    const total = document.getElementById('galleryTotal');
+    document.querySelectorAll('.gallery-arrow, .gallery-count, .detail-thumbnails').forEach((control) => { control.hidden = productImageUrls.length < 2; });
+    if (current) current.textContent = activeProductImage + 1;
+    if (total) total.textContent = productImageUrls.length;
     document.querySelectorAll('.detail-thumbnail').forEach((thumb, i) => thumb.classList.toggle('active', i === activeProductImage));
   }
   function stepProductImage(step) { showProductImage(activeProductImage + step); }
-  function toggleDetailWishlist(button) {
-    const active = button.getAttribute('aria-pressed') !== 'true';
-    button.setAttribute('aria-pressed', String(active));
-    button.classList.toggle('selected', active);
-    button.querySelector('span').textContent = active ? '♥' : '♡';
-    showNotification(active ? 'Added to your wishlist' : 'Removed from your wishlist');
-  }
   function selectProductColor(button) {
     document.getElementById('selectedProductColor').value = button.dataset.color;
-    document.querySelectorAll('.gallery-color-swatch').forEach((swatch) => swatch.classList.toggle('selected', swatch === button));
+    document.getElementById('selectedProductColorLabel').textContent = button.dataset.color;
+    document.querySelectorAll('.product-color-option').forEach((option) => {
+      const selected = option === button;
+      option.classList.toggle('selected', selected);
+      option.setAttribute('aria-pressed', String(selected));
+    });
+    const savedColorImages = colorImageUrls[button.dataset.color] || colorImageUrls[button.dataset.color.toLowerCase()];
+    const matchingImages = savedColorImages?.length ? savedColorImages : defaultProductImageUrls;
+    if (matchingImages.length) {
+      productImageUrls.splice(0, productImageUrls.length, ...matchingImages);
+      const thumbs = document.querySelector('.detail-thumbnails');
+      if (thumbs) {
+        thumbs.replaceChildren();
+        matchingImages.forEach((url, index) => {
+          const thumb = document.createElement('button');
+          thumb.type = 'button';
+          thumb.className = 'detail-thumbnail' + (index === 0 ? ' active' : '');
+          thumb.setAttribute('aria-label', 'View product image ' + (index + 1));
+          const thumbImage = document.createElement('img');
+          thumbImage.src = url;
+          thumbImage.alt = button.dataset.color + ' view ' + (index + 1);
+          thumb.append(thumbImage);
+          thumb.addEventListener('click', () => showProductImage(index));
+          thumbs.append(thumb);
+        });
+      }
+      activeProductImage = 0;
+      const imageAlt = savedColorImages?.length ? '{{ product.name|escapejs }} in ' + button.dataset.color : '{{ product.name|escapejs }}';
+      showProductImage(0, true, imageAlt);
+    }
   }
-  document.querySelectorAll('.gallery-color-swatch').forEach((swatch) => {
+  document.querySelectorAll('.product-color-option').forEach((swatch) => {
     const key = swatch.dataset.color.toLowerCase();
     const colors = { 'obsidian black': '#171717', 'black': '#171717', 'vintage charcoal': '#565656', 'charcoal': '#565656', 'bone ecru': '#e6ddcc', 'ecru': '#e6ddcc', 'white': '#f4f1e8', 'midnight navy': '#1b2842', 'navy': '#1b2842', 'olive': '#626345', 'red': '#a33932' };
-    swatch.style.setProperty('--swatch-color', colors[key] || key);
+    const savedHex = swatch.dataset.colorHex;
+    const chip = swatch.querySelector('.product-color-chip');
+    if (chip) chip.style.backgroundColor = savedHex && CSS.supports('color', savedHex) ? savedHex : (colors[key] || key);
   });
+  const firstColorSwatch = document.querySelector('.product-color-option');
+  if (firstColorSwatch) selectProductColor(firstColorSwatch);
   const galleryFrame = document.querySelector('.detail-main-frame');
   let galleryTouchX = 0;
   galleryFrame?.addEventListener('touchstart', (event) => { galleryTouchX = event.changedTouches[0].clientX; }, { passive: true });
@@ -310,12 +350,20 @@
   }
 
   function openSizeModal() {
-    document.getElementById('sizeGuideModal')?.classList.add('open');
+    const modal = document.getElementById('sizeGuideModal');
+    sizeGuideTrigger = document.activeElement;
+    modal?.classList.add('open');
+    modal?.setAttribute('aria-hidden', 'false');
+    modal?.querySelector('.modal-close')?.focus();
   }
   function closeSizeModal(e) {
     if (!e || e.target.id === 'sizeGuideModal' || e.target.classList.contains('modal-close')) {
-      document.getElementById('sizeGuideModal')?.classList.remove('open');
+      const modal = document.getElementById('sizeGuideModal');
+      modal?.classList.remove('open');
+      modal?.setAttribute('aria-hidden', 'true');
+      sizeGuideTrigger?.focus();
     }
   }
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeSizeModal({ target: { id: 'sizeGuideModal' } }); });
 </script>
 {% endblock %}

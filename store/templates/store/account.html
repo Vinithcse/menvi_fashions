@@ -9,8 +9,8 @@
   <div class="account-hero-header">
     <div>
       <span class="detail-collection-kicker">COLLECTIVE PROFILE</span>
-      <h1>Hello, {{ user.first_name|default:user.username }}.</h1>
-      <p class="account-user-meta">Verified mobile: <b>+91 {{ user.customer_profile.phone|default:'—' }}</b> · Email: <b>{{ user.email|default:'Optional' }}</b> · Member since {{ user.date_joined|date:"M Y" }}</p>
+      <h1>Hello, {{ user.first_name|default:"Customer" }}.</h1>
+      <p class="account-user-meta">Verified mobile: <b>{% if user.customer_profile.phone %}+91 {{ user.customer_profile.phone|slice:":2" }}••••••{{ user.customer_profile.phone|slice:"-2:" }}{% else %}—{% endif %}</b> · Email: <b>{{ user.email|default:'Optional' }}</b> · Member since {{ user.date_joined|date:"M Y" }}</p>
     </div>
     
     <div>
@@ -88,13 +88,19 @@
             <a href="{% url 'customer_order_detail' order.order_id %}" class="btn-solid-dark" style="padding:8px 16px; font-size:11px;">
               VIEW INVOICE &amp; TRACKING <span>→</span>
             </a>
+            {% if order.user_id == user.pk and order.payment_status == 'paid' and order.invoice %}
+            <a href="{% url 'customer_invoice_pdf' order.order_id %}" class="btn-solid-dark account-invoice-download">DOWNLOAD INVOICE PDF</a>
+            {% endif %}
+            {% if order.user_id == user.pk and order.order_status == 'delivered' %}
+            <a href="{% url 'customer_order_detail' order.order_id %}#return-request" class="editorial-link-action">REQUEST RETURN / EXCHANGE</a>
+            {% endif %}
           </div>
         </div>
       </article>
       {% empty %}
       <div class="empty-state" style="background:var(--bg-bone); padding:60px 20px; text-align:center; border:1px solid var(--border-hairline);">
         <p style="font-size:16px; color:var(--text-primary); margin:0 0 8px; font-weight:700;">No archive orders placed yet.</p>
-        <p style="color:var(--text-secondary); margin:0 0 24px;">Browse the latest 240+ GSM drop-shoulder tees and heavy hoodies.</p>
+        <p style="color:var(--text-secondary); margin:0 0 24px;">Browse the current MENVI collection and check product pages for verified fit and fabric details.</p>
         <a class="btn-solid-dark" href="{% url 'product_list' %}">
           EXPLORE THE COLLECTION <span>→</span>
         </a>

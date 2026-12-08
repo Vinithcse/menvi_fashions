@@ -48,9 +48,9 @@
         <a href="{% url 'home' %}" target="_blank" class="nav-item">
           <span class="nav-icon">🌐</span> View Website ↗
         </a>
-        <a href="{% url 'manage_logout' %}" class="nav-item nav-logout">
+        <form method="post" action="{% url 'manage_logout' %}" class="nav-logout-form">{% csrf_token %}<button type="submit" class="nav-item nav-logout">
           <span class="nav-icon">🚪</span> Logout ({{ user.username }})
-        </a>
+        </button></form>
       </nav>
     </aside>
 

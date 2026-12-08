@@ -1,0 +1,19 @@
+{% load static seller_tags %}<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}Seller Hub | MENVI FASHIONS{% endblock %}</title><link rel="stylesheet" href="{% static 'store/css/admin.css' %}"></head><body class="seller-hub">
+<header class="seller-mobile-head"><button type="button" aria-label="Toggle navigation" onclick="document.body.classList.toggle('seller-nav-open')">☰</button><strong>MENVI <span>SELLER HUB</span></strong></header>
+<aside class="seller-sidebar"><a class="seller-brand" href="{% url 'seller_dashboard' %}">MENVI <small>SELLER HUB</small></a><nav>
+{% if perms.store.view_order %}<a href="{% url 'seller_dashboard' %}">Dashboard</a>{% endif %}
+{% if perms.store.view_order %}<a href="{% url 'seller_orders' %}">Orders</a>{% endif %}
+{% if perms.store.view_product %}<a href="{% url 'seller_products' %}">Products</a>{% endif %}
+{% if perms.store.view_product %}<a href="{% url 'seller_inventory' %}">Inventory</a>{% endif %}
+{% if perms.store.view_returnrequest %}<a href="{% url 'seller_returns' %}">Returns &amp; exchanges</a>{% endif %}
+{% if perms.store.view_offer %}<a href="{% url 'seller_coupons' %}">Coupons</a>{% endif %}
+{% if perms.store.view_customerprofile %}<a href="{% url 'seller_customers' %}">Customers</a>{% endif %}
+{% if perms.store.view_productreview %}<a href="{% url 'seller_reviews' %}">Reviews</a>{% endif %}
+{% if perms.store.view_seller_auditlog %}<a href="{% url 'seller_audit_log' %}">Audit log</a>{% endif %}
+{% if perms.store.manage_seller_staff %}<a href="{% url 'seller_staff' %}">Staff &amp; roles</a>{% endif %}
+{% if perms.store.change_order %}<a href="{% url 'seller_dispatch_sheet' %}">Daily dispatch</a>{% endif %}
+{% if perms.store.manage_seller_staff %}<a href="{% url 'seller_business_settings' %}">Business invoice settings</a>{% endif %}
+{% seller_report_access as report_access %}{% if report_access.full %}<a href="{% url 'seller_reports' %}">Reports</a>{% elif report_access.stock %}<a href="{% url 'seller_reports' %}?report=stock">Stock report</a>{% endif %}
+{% if perms.store.view_invoice %}<span class="seller-nav-note">Invoices and print documents are available from each order.</span>{% endif %}
+<a href="{% url 'home' %}">View storefront</a><form method="post" action="{% url 'seller_logout' %}">{% csrf_token %}<button>Sign out</button></form></nav></aside>
+<main class="seller-main">{% if messages %}{% for message in messages %}<p class="seller-message">{{ message }}</p>{% endfor %}{% endif %}{% block content %}{% endblock %}</main></body></html>

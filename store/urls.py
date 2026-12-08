@@ -1,11 +1,22 @@
 from django.urls import path
 from . import views
+from .seller_document_views import customer_invoice_pdf
 
 urlpatterns = [
     # Storefront URLs
     path('', views.home, name='home'),
+    path('home/api/products/<int:pk>/quick-view/', views.home_quick_view, name='home_quick_view'),
+    path('home/api/recently-viewed/', views.home_recently_viewed, name='home_recently_viewed'),
     path('products/', views.product_list, name='product_list'),
+    path('category/<slug:category_slug>/', views.product_list, name='category_products'),
+    path('search/suggestions/', views.search_suggestions, name='search_suggestions'),
+    path('delivery/pincode-check/', views.pincode_delivery_check, name='pincode_delivery_check'),
     path('product/<int:pk>/', views.product_detail, name='product_detail'),
+    path('product/<int:pk>/<slug:slug>/', views.product_detail, name='product_detail_slug'),
+    path('wishlist/', views.wishlist, name='wishlist'),
+    path('wishlist/toggle/<int:pk>/', views.wishlist_toggle, name='wishlist_toggle'),
+    path('newsletter/subscribe/', views.newsletter_subscribe, name='newsletter_subscribe'),
+    path('pages/<slug:slug>/', views.information_page, name='information_page'),
 
     # Customer accounts
     path('account/login/', views.customer_login, name='customer_login'),
@@ -13,7 +24,9 @@ urlpatterns = [
     path('account/verify-otp/', views.verify_registration_otp, name='verify_registration_otp'),
     path('account/', views.account, name='account'),
     path('account/orders/', views.account, name='customer_orders'),
+    path('account/orders/<str:order_id>/invoice.pdf', customer_invoice_pdf, name='customer_invoice_pdf'),
     path('account/orders/<str:order_id>/', views.customer_order_detail, name='customer_order_detail'),
+    path('account/orders/<str:order_id>/return/', views.customer_return_request, name='customer_return_request'),
     path('account/logout/', views.customer_logout, name='customer_logout'),
     
     # Cart URLs

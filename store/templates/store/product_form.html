@@ -41,7 +41,13 @@
         <label for="{{ form.description.id_for_label }}">Description &amp; Fabric Details</label>
         {{ form.description }}
         {{ form.description.errors }}
-        <small class="muted">Mention GSM (e.g. 240 GSM), fabric (100% Cotton), wash care, and fit silhouette.</small>
+        <small class="muted">Enter only confirmed product details. Use the separate fit, fabric and GSM fields for verified specifications.</small>
+      </div>
+
+      <div class="form-grid-3">
+        <div class="admin-form-group"><label for="{{ form.fit_type.id_for_label }}">Fit</label>{{ form.fit_type }}{{ form.fit_type.errors }}</div>
+        <div class="admin-form-group"><label for="{{ form.fabric_details.id_for_label }}">Verified fabric details</label>{{ form.fabric_details }}{{ form.fabric_details.errors }}</div>
+        <div class="admin-form-group"><label for="{{ form.gsm.id_for_label }}">GSM</label>{{ form.gsm }}{{ form.gsm.errors }}</div>
       </div>
 
       <!-- Pricing & Badges Section -->
@@ -95,10 +101,10 @@
       </div>
 
       <div class="admin-form-group" style="margin-top: 15px;">
-        <label for="{{ form.stock.id_for_label }}">Total Stock Override (Optional)</label>
+        <label for="{{ form.stock.id_for_label }}">Total stock (calculated from sizes)</label>
         {{ form.stock }}
         {{ form.stock.errors }}
-        <small class="muted">Leave blank or auto-calculated as sum of sizes.</small>
+        <small class="muted">Edit stock quantities by size above; the total is calculated automatically.</small>
       </div>
 
       <!-- Media & Visibility Section -->
@@ -119,7 +125,7 @@
         <label for="{{ form.gallery_uploads.id_for_label }}">Additional product photos</label>
         {{ form.gallery_uploads }}
         {{ form.gallery_uploads.errors }}
-        <small class="muted">Select multiple angles. Customers can swipe through these photos on the product page.</small>
+        <small class="muted">Select multiple angles. For a color-specific photo, start the filename with the exact color name and a hyphen, e.g. Black-front.jpg. Customers see those photos when they choose that color.</small>
         {% if is_edit and product.gallery_images.all %}<div class="current-img-preview" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">{% for gallery_image in product.gallery_images.all %}{% if gallery_image.image %}<img src="{{ gallery_image.image.url }}" alt="{{ gallery_image.alt_text }}" style="width:72px;height:86px;object-fit:cover;border:1px solid #ddd;">{% endif %}{% endfor %}</div>{% endif %}
       </div>
 

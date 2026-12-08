@@ -1,0 +1,17 @@
+{% extends 'store/base.html' %}
+{% block title %}Your wishlist | MENVI Fashions{% endblock %}
+{% block meta_description %}Your saved MENVI Fashions styles.{% endblock %}
+{% block content %}
+<section class="catalog-page section-wrap">
+  <nav class="catalog-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'home' %}">Home</a><span aria-hidden="true">/</span><span aria-current="page">Wishlist</span></nav>
+  <header class="catalog-hero-header"><p class="menvi-eyebrow">YOUR SAVED STYLES</p><h1>Wishlist</h1><p>Styles saved in this browser session.</p></header>
+  <div class="product-grid">
+    {% for product in products %}<article class="product-card" data-product-id="{{ product.id }}">
+      <div class="product-media"><a class="product-image" href="{{ product.get_absolute_url }}">{% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy" decoding="async">{% else %}<span class="product-image-empty" aria-hidden="true"></span>{% endif %}</a>
+        <form class="wishlist-form" method="post" action="{% url 'wishlist_toggle' product.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'wishlist' %}"><button class="wishlist-btn active" type="submit" aria-label="Remove {{ product.name }} from wishlist" aria-pressed="true">♥</button></form>
+      </div>
+      <div class="product-info"><div class="product-cat-name">{{ product.category.name|default:"MENVI essentials" }}</div><a class="product-name" href="{{ product.get_absolute_url }}">{{ product.name }}</a><div class="price-row"><strong>₹{{ product.price }}</strong>{% if product.original_price and product.original_price > product.price %}<del>₹{{ product.original_price }}</del>{% endif %}</div><a class="wishlist-view-product" href="{{ product.get_absolute_url }}">Choose size &amp; view details →</a></div>
+    </article>{% empty %}<div class="empty-state catalog-empty"><h2>Your wishlist is empty</h2><p>Save styles from the collection and find them here.</p><a href="{% url 'product_list' %}" class="btn-solid-dark">Explore the collection</a></div>{% endfor %}
+  </div>
+</section>
+{% endblock %}

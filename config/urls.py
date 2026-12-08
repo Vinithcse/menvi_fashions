@@ -15,12 +15,28 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
+from django.contrib.sitemaps.views import sitemap
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from store.sitemaps import ProductSitemap, StaticSitemap
+from store import views as store_views
+
+
+class SuperuserOnlyAdminSite(admin.AdminSite):
+    def has_permission(self, request):
+        return bool(request.user.is_active and request.user.is_superuser)
+
+
+secure_admin = SuperuserOnlyAdminSite(name='secure_admin')
+for model, model_admin in admin.site._registry.items():
+    secure_admin.register(model, model_admin.__class__)
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path('sitemap.xml', sitemap, {'sitemaps': {'products': ProductSitemap, 'pages': StaticSitemap}}, name='sitemap'),
+    path('robots.txt', store_views.robots, name='robots'),
+    path(settings.ADMIN_URL, secure_admin.urls),
+    path('seller/', include('store.seller_urls')),
     path('', include('store.urls')),
 ]
 

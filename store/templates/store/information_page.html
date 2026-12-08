@@ -1,0 +1,14 @@
+{% extends 'store/base.html' %}
+
+{% block title %}{{ page_title }} | MENVI Fashions{% endblock %}
+{% block meta_description %}{{ page_title }} and customer information for MENVI Fashions.{% endblock %}
+
+{% block content %}
+<article class="information-page section-wrap">
+  <nav class="catalog-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'home' %}">Home</a><span aria-hidden="true">/</span><span aria-current="page">{{ page_title }}</span></nav>
+  <header class="information-heading"><p class="menvi-eyebrow">MENVI FASHIONS · CUSTOMER INFORMATION</p><h1>{{ page_title }}</h1></header>
+  <div class="information-copy">{% for paragraph in paragraphs %}<p>{{ paragraph }}</p>{% endfor %}</div>
+  {% if contact_phone or contact_email or business_address %}<address class="information-contact">{% if contact_phone %}<p><strong>Phone</strong><br><a href="tel:{{ contact_phone|cut:' ' }}">{{ contact_phone }}</a></p>{% endif %}{% if contact_email %}<p><strong>Email</strong><br><a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>{% endif %}{% if business_address %}<p><strong>Business address</strong><br>{{ business_address }}</p>{% endif %}</address>{% endif %}
+  <a class="information-shop-link" href="{% url 'product_list' %}">Shop MENVI Fashions →</a>
+</article>
+{% endblock %}

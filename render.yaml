@@ -1,0 +1,93 @@
+services:
+  - type: web
+    name: menvi-fashions
+    runtime: docker
+    region: singapore
+    plan: 1c-2g
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    preDeployCommand: python manage.py migrate --noinput && python manage.py setup_seller_roles
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60 --access-logfile - --error-logfile -
+    healthCheckPath: /
+    autoDeployTrigger: commit
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: menvi-fashions-db
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: SECURE_SSL_REDIRECT
+        value: "True"
+      - key: MEDIA_STORAGE_BACKEND
+        value: s3
+      - key: AWS_STORAGE_BUCKET_NAME
+        sync: false
+      - key: AWS_S3_ENDPOINT_URL
+        sync: false
+      - key: AWS_S3_REGION_NAME
+        value: auto
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_WHATSAPP_FROM
+        sync: false
+      - key: TWILIO_WHATSAPP_OTP_CONTENT_SID
+        sync: false
+      - key: BACKUP_S3_BUCKET
+        sync: false
+      - key: BACKUP_S3_PREFIX
+        value: menvi/postgres/
+      - key: BACKUP_RETENTION_DAYS
+        value: "30"
+
+  - type: cron
+    name: menvi-nightly-backup
+    runtime: docker
+    region: singapore
+    plan: 0.5c-512mb
+    schedule: "30 20 * * *"
+    dockerfilePath: ./Dockerfile.backup
+    dockerContext: .
+    startCommand: python /app/scripts/backup_all.py
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: menvi-fashions-db
+          property: connectionString
+      - key: AWS_STORAGE_BUCKET_NAME
+        sync: false
+      - key: AWS_S3_ENDPOINT_URL
+        sync: false
+      - key: BACKUP_S3_BUCKET
+        sync: false
+      - key: BACKUP_S3_ENDPOINT_URL
+        sync: false
+      - key: AWS_S3_REGION_NAME
+        value: auto
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: BACKUP_S3_PREFIX
+        value: menvi/postgres/
+      - key: BACKUP_MEDIA_PREFIX
+        value: menvi/media/
+      - key: BACKUP_RETENTION_DAYS
+        value: "30"
+
+databases:
+  - name: menvi-fashions-db
+    region: singapore
+    postgresMajorVersion: "18"
+    plan: 1c-2g
+    databaseName: menvi_fashions
+    user: menvi_app
+    ipAllowList: []
